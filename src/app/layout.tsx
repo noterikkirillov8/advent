@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./base.css";
 import AdventLayout, { metadata as advent } from "@/advent/layout";
 
 export { viewport } from "@/advent/layout";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { ...advent, robots: { index: false, follow: f
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0 }}>
+      <body>
         <AdventLayout>{children}</AdventLayout>
       </body>
     </html>
