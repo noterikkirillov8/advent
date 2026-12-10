@@ -91,7 +91,7 @@ export async function calendarCard(): Promise<ImageResponse> {
   return new ImageResponse(
     (
       <Frame bg={bg}>
-        <div style={{ display: "flex", marginTop: 26, fontSize: 60, lineHeight: 1.08, color: C.white, maxWidth: 680 }}>Twelve windows that bring a team closer before the year ends</div>
+        <div style={{ display: "flex", marginTop: 26, fontSize: 60, lineHeight: 1.08, color: C.white, maxWidth: 680 }}>Ten windows that bring a team closer before the year ends</div>
         <div style={{ display: "flex", marginTop: 30, fontSize: 26, color: C.gold }}>Games, conversations and gifts · {ADVENT_CONFIG.season}</div>
       </Frame>
     ),

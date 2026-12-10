@@ -1,6 +1,7 @@
 import { type AdventContent } from "@/lib/advent";
 import { IconOut } from "./bits";
 import { EpisodeAudio } from "./Episode";
+import { FortuneCookies } from "./FortuneCookies";
 
 type Content = Extract<AdventContent, { kind: "radio-play" }>;
 
@@ -23,6 +24,8 @@ export function RadioPlay({ content: c }: { content: Content }) {
       </figure>
 
       <EpisodeAudio audio={c.audio} note={c.audioNote} label="The radio play" />
+
+      {c.cookies && <FortuneCookies title={c.cookies.title} lead={c.cookies.lead} wishes={c.cookies.wishes} />}
 
       <section className="adv-play-cast" aria-labelledby="adv-play-cast-title">
         <h3 className="adv-kit-kicker" id="adv-play-cast-title">Five voices</h3>

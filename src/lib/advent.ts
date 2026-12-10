@@ -11,12 +11,12 @@ export const ADVENT_CONFIG = {
   /** Строка под названием: что это и для кого. */
   tagline: "The end-of-year advent calendar for teams",
   /** Подпись сезона на почтовом штемпеле в первом экране. */
-  season: "December 2026",
+  season: "14–25 December 2026",
 
-  /** Ссылка «Follow Ksenia on LinkedIn». Пока пусто: на сайте честно показано, что ссылки нет. */
-  linkedinFollowUrl: "",
-  /** Instagram Ксении. Пока пусто. */
-  instagramUrl: "",
+  /** Страница UnifyHub в LinkedIn. С 9 декабря 2026 календарь идет от имени компании, а не Ксении (ее решение). Адрес с unifyhub.eu. */
+  linkedinFollowUrl: "https://www.linkedin.com/company/unifyhub",
+  /** Канал UnifyHub в Telegram, адрес с unifyhub.eu. */
+  telegramUrl: "https://t.me/unifyhub",
   /** Сайт UnifyHub. */
   unifyhubUrl: "https://unifyhub.eu",
   /** Прямая ссылка на мини-приложение Telegram из BotFather, например "https://t.me/<bot>/ice". Пока пусто: тогда в «Send to myself» уходит адрес страницы /advent/ice. */
@@ -24,7 +24,8 @@ export const ADVENT_CONFIG = {
   /** Страница подкаста HR Unwritten на сайте UnifyHub (так она стоит в постах и приглашениях гостям). */
   podcastUrl: "https://unifyhub.eu/podcast",
   /** Адрес для связи в подвале. Пока пусто. */
-  contactEmail: "",
+  // Адрес из плейбука English for HR; Ксения подтвердила его 9 декабря 2026.
+  contactEmail: "office@unifyhub.ee",
 
   organizer: {
     name: "Ksenia Izotova",
@@ -203,6 +204,8 @@ export type AdventContent =
       audio: { src: string; length: string } | null;
       audioNote: string;
       howTo: string[];
+      /** Печенья с пожеланиями в последнем окошке: в каждом одно пожелание, все добрые, все про HR и людей. */
+      cookies?: { title: string; lead: string; wishes: string[] };
     }
   /**
    * Тест «The Closer Quiz» (по мотивам игры Giftery «Самый умный HR», решение Ксении 7 декабря 2026):
@@ -216,6 +219,27 @@ export type AdventContent =
       /** Итог по числу верных ответов: первый, у которого min не больше результата, считая с конца. */
       results: { min: number; title: string; text: string }[];
       live: { title: string; points: string[] };
+    }
+  /**
+   * Подарок от UnifyHub: бесплатное участие в клубе English for HR для новых участников и плейбук English for HR.
+   * Факты о клубе взяты из канала t.me/Unifyhub_English_for_HR, модули плейбука дословно из его оглавления.
+   */
+  | {
+      kind: "gift";
+      draft?: string;
+      intro: string[];
+      community: {
+        title: string;
+        offer: string;
+        about: string;
+        what: string[];
+        format: { label: string; value: string }[];
+        topics: string[];
+        joinUrl: string;
+        joinLabel: string;
+        note: string;
+      };
+      guide: { title: string; kicker: string; lead: string; modules: { title: string; text: string; isNew?: boolean }[]; url: string; label: string; note: string };
     }
   | { kind: "planned"; points: string[]; note?: string };
 
@@ -253,6 +277,7 @@ export type AdventWindow = {
   /** «What's inside» в открытом окошке. */
   inside: string;
   /** «Who it's for». */
+  forWhom: string;
   status: AdventStatus;
   /** Сколько времени занимает. null, пока неизвестно. */
   duration: string | null;
@@ -355,6 +380,7 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     about: "Plays Dungeons & Dragons with teams, so they can practise trust, feedback and tough calls inside a game.",
     photo: "/advent/guests/laura-khalil.jpg",
     linkedin: "https://www.linkedin.com/in/laurakhalil/",
+    portraitDoor: true,
   },
   {
     window: 4,
@@ -371,7 +397,7 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     // Цветной логотип из шапки laughology.co.uk (Clip-path-group1.svg), скачан с согласия Ксении 30 ноября 2026.
     companyLogo: { src: "/advent/guests/laughology-logo.svg", wide: true },
   },
-  // Марианна Хаджиандониу в календаре не участвует (Ксения, 7 декабря 2026).
+  // Марианна Хаджиандониу в календаре не участвует (Ксения, 7 декабря 2026). Ее карточка и окошко сохранены ниже: MARIANNA_GUEST, MARIANNA_WINDOW.
   {
     // С 18 ноября 2026 вместо Веры Соломатиной (Ксения покажет календарь Вере отдельно). Роль и факты из ее профиля LinkedIn.
     window: 6,
@@ -736,6 +762,7 @@ export const CV_LINE_CONTENT: Extract<AdventContent, { kind: "cv-line" }> = {
  * formatLabel "Map", duration "5 minutes", action "Open the map",
  * summary "What candidates in the US, Latin America and the UAE expect from an interview, and what to say to them.",
  * inside "A map of three regions. For each: three things candidates expect, from Anastasia's recruiting practice, and phrases for the interviewer from UnifyHub.",
+ * forWhom "Founders, hiring managers and HR people who interview candidates from other countries.".
  * Пункты «expects» пересказаны из беседы Ксении и Анастасии 24 сентября 2026 (расшифровка в
  * Codex/2026-10-08/interview-playbook-anastasia/outputs/), Анастасия их не утверждала. По ОАЭ пунктов нет (status "soon").
  * Фразы «Say it like this» пишет UnifyHub; они для того, кто проводит интервью.
@@ -812,8 +839,9 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Podcast episode",
     summary: "Michelle Hartley on the beige end-of-year buffet, quiet people at the party and a check-in that gets honest answers.",
     inside: "A conversation on HR Unwritten and three ideas from Michelle to try with your team.",
+    forWhom: "HR teams planning the last call or the party of the year.",
     status: "ready",
-    door: 9,
+    door: 5,
     // Выпуск монтируется на 14–16 минут (решение Ксении 30 ноября); точную длину поставить после монтажа.
     duration: "About 15 minutes",
     action: "Open",
@@ -866,8 +894,9 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Podcast episode",
     summary: "Neil Mullarkey, who founded the Comedy Store Players with Mike Myers, on listening, the quiet person on the call and the last ten minutes of the year.",
     inside: "A conversation on HR Unwritten about listening, the LASER model and bringing in the quiet person.",
+    forWhom: "Anyone who runs team meetings and wants people to build on each other's ideas.",
     status: "ready",
-    door: 10,
+    door: 3,
     duration: null,
     action: "Open",
     paper: "wine",
@@ -875,7 +904,7 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     content: {
       kind: "episode",
       // 3 декабря 2026: убрано «Neil hasn't seen this page yet», потому что скриншоты окошка уходят Нилу.
-      draft: "Draft. For now the topics are Ksenia's questions; we'll check them against the edited episode.",
+      draft: "Draft. For now the topics are the host's questions; we'll check them against the edited episode.",
       audio: null,
       audioNote: "The episode is being edited. It will be here when the window opens.",
       // Вопросы из social/advent-invitations/neil-mullarkey-script.md (версия 26 ноября).
@@ -901,7 +930,9 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Podcast episode",
     summary: "A short Dungeons & Dragons game that Laura runs on air, and the same game for your own team.",
     inside: "A played episode of HR Unwritten and the adventure on one page.",
+    forWhom: "Teams who meet online and have never played anything together.",
     status: "soon",
+    door: 6,
     duration: null,
     action: "Open",
     paper: "kraft",
@@ -930,8 +961,9 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Video and tips",
     summary: "A one-minute video on how to congratulate a colleague, plus five tips for bringing your team together at the end of the year.",
     inside: "Stephanie on camera and five tips for bringing a team together, with two short exercises you can try on a call.",
+    forWhom: "Anyone planning a year-end call or party for a team spread across countries and languages.",
     status: "ready",
-    door: 8,
+    door: 4,
     duration: null,
     action: "Open the tips",
     paper: "moss",
@@ -1035,27 +1067,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
-    // С 7 декабря 2026 вместо окошка Марианны (она не участвует): тест по мотивам «Самый умный HR» от Giftery и живой финал.
-    // Финал Ксения ставит на предпоследний день календаря, поэтому дверца 11. Дату, время и ссылку вписать в event, когда будут.
-    number: 5,
-    title: "The Closer Quiz",
-    author: null,
-    brand: "UnifyHub",
-    guest: false,
-    format: "game",
-    formatLabel: "Quiz and live final",
-    summary: "Twelve questions on office English, December at work and this calendar. Then a live final online.",
-    inside: "A 12-question quiz you can take now, a message to challenge your team and the details of the live final.",
-    status: "ready",
-    door: 11,
-    duration: "5 minutes",
-    action: "Take the quiz",
-    paper: "wine",
-    link: "",
-    event: { date: "", time: "", timezone: "", place: "", onlineUrl: "", registrationUrl: "" },
-    content: QUIZ_CONTENT,
-  },
-  {
     // Тема от Ксении 18 ноября 2026. Формат и пункты ниже предварительные, с Ванессой еще не согласованы.
     number: 6,
     title: "5 Human Traits Worth Developing in 2027",
@@ -1066,9 +1077,10 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Cards",
     summary: "Five traits worth developing in 2027, from someone who teaches recruiters to use AI: why each one matters next year and one small thing to try over the break.",
     inside: "Five cards from Vanessa. Each one has a trait, why it matters in 2027 and one small thing to try over the break.",
+    forWhom: "HR and L&D teams who'd like to end the year with a few small, human habits.",
     // Открыто 25 ноября 2026 по команде Ксении; Ванессе обещали прислать страницу на проверку, дату окошка еще не назначили.
     status: "ready",
-    door: 6,
+    door: 2,
     duration: null,
     action: "Open the cards",
     paper: "milk",
@@ -1112,7 +1124,7 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
   {
     // Подарок Тимура (его сообщение Ксении в Telegram 24 ноября 2026: «подборку подкастов и newsletter для HR, за кем следить»),
     // черновик прислан Google Doc 26 ноября, 27 ноября он ответил «Супер, договор». Название и все тексты списка его, дословно.
-    // summary и inside написаны нами: показать Тимуру. Дату окошка еще не назначили.
+    // summary, inside и forWhom написаны нами: показать Тимуру. Дату окошка еще не назначили.
     number: 7,
     title: "HR & Talent Communities and Newsletters Worth Following in Europe",
     author: "Timur Novopashin",
@@ -1122,8 +1134,9 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Hand-picked list",
     summary: "A hand-picked list of the HR and talent communities and newsletters Timur follows and recommends, mostly in Europe.",
     inside: "Six newsletters and podcasts and fourteen communities, each with a line from Timur on why it's worth your time.",
+    forWhom: "HR and talent people who'd like peers to think out loud with.",
     status: "ready",
-    door: 7,
+    door: 8,
     duration: null,
     action: "Open the list",
     paper: "wine",
@@ -1162,6 +1175,243 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
+    number: 9,
+    title: "Break the Ice",
+    author: null,
+    brand: "UnifyHub",
+    guest: false,
+    format: "game",
+    formatLabel: "Game",
+    summary: "Crack the ice and find an end-of-year question for your team meeting.",
+    inside: "31 questions about the year that is ending, each frozen in a block of ice. Break one, or send the whole list to yourself.",
+    forWhom: "Teams who want a warm start to their last meetings of the year.",
+    status: "ready",
+    door: 1,
+    duration: "1 minute per question",
+    action: "Play",
+    paper: "moss",
+    link: "",
+    content: ICE_BREAKER_CONTENT,
+  },
+  {
+    // Гость с 18 ноября 2026. Сначала в окошке стояла карта «The Interview Map» (теперь INTERVIEW_MAP_CONTENT, не привязана).
+    // 19 ноября 2026 Анастасия предложила игру для команды, и Ксения решила: у окошка одна аудитория и одна идея, игра.
+    // Что здесь чье, записано у CV_LINE_CONTENT. Анастасия текст еще не утвердила, поэтому на странице строка draft.
+    number: 10,
+    title: "The Line Missing From My CV",
+    author: "Anastasia Morozova",
+    brand: "Cool HR",
+    guest: true,
+    format: "game",
+    formatLabel: "Team game",
+    summary: "Everyone brings one line that isn't on their CV. Twenty minutes later the team knows who to ask for what.",
+    inside: "A demo round to play right now, the steps for the host, a message to send your team and English phrases for the game.",
+    forWhom: "Team leads and HR people who run the last team call of the year.",
+    status: "ready",
+    door: 7,
+    duration: "15–20 minutes",
+    action: "Play a round",
+    paper: "stripe",
+    link: "",
+    content: CV_LINE_CONTENT,
+  },
+  {
+    // Номер 12 и дверца 5 освободились после окошка «How to say no politely» (убрано 2 декабря 2026, копия в backups).
+    number: 12,
+    // Окошко преподавателей UnifyHub, придумано 2 декабря 2026. Запись еще не сделана, состав не набран.
+    // С 9 декабря 2026 это последнее окошко, 25 декабря: поздравление команды по ролям и печенья с пожеланиями.
+    title: "A Christmas tale and a fortune cookie",
+    author: null,
+    brand: "UnifyHub",
+    guest: false,
+    format: "episode",
+    formatLabel: "Radio play and a game",
+    summary: "Our teachers read the Christmas party from Dickens's A Christmas Carol, and there's a fortune cookie with a wish for your year in HR.",
+    inside: "A short radio play from the UnifyHub team, the old words explained, and twelve fortune cookies with wishes for people who work with people.",
+    forWhom: "Everyone who opened a window this December, and their teams.",
+    status: "ready",
+    door: 10,
+    // Сцена около 1200 слов: при 150 словах в минуту и музыке около 8 минут. Уточнить после записи.
+    duration: "About 8 minutes",
+    action: "Open",
+    paper: "kraft",
+    link: "",
+    content: {
+      kind: "radio-play",
+      draft: "Draft. The recording isn't made yet, the readers' names go here once they've agreed, and the wishes in the cookies are still to be approved.",
+      // Пожелания написаны 9 декабря 2026, Ксения их еще не утвердила («пожелания списком согласуй со мной»).
+      cookies: {
+        title: "Take a fortune cookie",
+        lead: "Twelve cookies, one wish in each. Every one of them is a good one, and every one is about working with people.",
+        // Версия 2 от 9 декабря 2026: Ксения попросила убрать повтор «May» в начале каждой строки. Ждет ее утверждения.
+        wishes: [
+          "Every “quick question” in 2027 turns out to be quick.",
+          "Your best candidate says yes on the first call.",
+          "One meeting in your calendar becomes an email.",
+          "Someone thanks you for a thing you thought nobody noticed.",
+          "Managers start asking for your advice before the problem, not after it.",
+          "Good news is hiding in your next engagement survey.",
+          "Out of office will finally mean out of office.",
+          "That budget request gets approved without a second deck.",
+          "Laughter finds your team at least once a week.",
+          "The people you hired this year are about to make you proud.",
+          "Take the holiday you keep approving for everyone else.",
+          "A hard conversation ends with “thank you for telling me”.",
+        ],
+      },
+      intro: [
+        "A Christmas Carol came out in December 1843, and people have been reading it aloud at Christmas ever since. We picked one scene from it.",
+        "Long before he became a miser, young Ebenezer Scrooge was an apprentice to old Mr Fezziwig. On Christmas Eve, Fezziwig stops work at seven, clears the warehouse and throws a party for everyone in the business, from the clerks to the cook and the milkman. Years later, the Ghost of Christmas Past takes Scrooge back to watch it.",
+        "Our teachers read it as a radio play: five voices, a fiddle and a fire. Play it at the end of your last call of the year, or listen on your own with the words below.",
+      ],
+      pull: { text: "The happiness he gives is quite as great as if it cost a fortune.", who: "Scrooge, about old Fezziwig" },
+      source: {
+        title: "A Christmas Carol",
+        author: "Charles Dickens",
+        year: "1843",
+        url: "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+        label: "Read the whole book free at Standard Ebooks",
+      },
+      cast: [
+        { role: "Narrator", note: "Carries the story from seven o'clock to the first dance.", who: "" },
+        { role: "Second narrator", note: "Takes over for the supper, Sir Roger de Coverley and the goodbyes at the door.", who: "" },
+        { role: "Old Fezziwig", note: "Scrooge's first master. Loud, kind and very fond of dancing.", who: "" },
+        { role: "Scrooge", note: "Watches his younger self and forgets to be grumpy.", who: "" },
+        { role: "The Ghost of Christmas Past", note: "Asks why such a small party matters so much.", who: "" },
+      ],
+      // Дословно по изданию Standard Ebooks (CC0), Stave Two. У Диккенса в оригинале «to-night», в этом издании «tonight».
+      lines: [
+        { who: "Old Fezziwig", text: "Yo ho, my boys! No more work tonight. Christmas Eve, Dick. Christmas, Ebenezer!" },
+        { who: "Old Fezziwig", text: "Clear away, my lads, and let's have lots of room here!" },
+        { who: "The Ghost", text: "A small matter, to make these silly folks so full of gratitude." },
+        { who: "Scrooge", text: "He has the power to render us happy or unhappy; to make our service light or burdensome; a pleasure or a toil." },
+      ],
+      words: [
+        { word: "'prentice", meaning: "An apprentice: a young person learning a trade from a master." },
+        { word: "shutters", meaning: "Wooden panels put over the shop windows at closing time." },
+        { word: "before a man can say Jack Robinson", meaning: "Very quickly." },
+        { word: "forfeits", meaning: "A party game: you give up a small thing and do something silly to get it back." },
+        { word: "negus", meaning: "A hot drink of port or sherry with water, sugar and spices." },
+        { word: "cold roast, cold boiled", meaning: "Big pieces of roast and boiled meat, served cold for everyone to share." },
+        { word: "porter", meaning: "A dark beer." },
+        { word: "Sir Roger de Coverley", meaning: "An English country dance, often the last one of the evening." },
+      ],
+      audio: null,
+      audioNote: "We record in December. The radio play will be here when the window opens.",
+      howTo: [
+        "If English is a second language for your team, send round the old words before you listen.",
+        "Play it in the last ten minutes of your final call of the year.",
+        "Afterwards, ask one question: who was the Fezziwig of your year? Someone who made work lighter with something small.",
+      ],
+    },
+  },
+  {
+    // Окошко-подарок на 24 декабря 2026 (решение Ксении 9 декабря: вместо квиза, в сочельник всем не до него).
+    // Срок подарка (январь и февраль 2027) и адрес office@ Ксения подтвердила 9 декабря; расписание групп в окошко не пишем, все детали в чате.
+    number: 13,
+    title: "Two gifts from English for HR",
+    author: null,
+    brand: "UnifyHub",
+    guest: false,
+    format: "gift",
+    formatLabel: "Gift",
+    summary: "January and February in our speaking club for HR people, free for new members, and the English for HR Playbook to keep.",
+    inside: "An invitation to the English for HR speaking club, free in January and February for new members, and the playbook with ready language for hard conversations.",
+    forWhom: "HR people who work in English and would like to practise with peers from other countries.",
+    status: "ready",
+    door: 9,
+    duration: null,
+    action: "Open the gifts",
+    paper: "wine",
+    link: "",
+    content: {
+      kind: "gift",
+      intro: [
+        "It's Christmas Eve, so nothing to play or prepare today. Two presents instead, both from English for HR, our community for HR people who work in English.",
+      ],
+      community: {
+        title: "January and February in the speaking club, on us",
+        offer: "New members join free for the first two months of 2027.",
+        about: "English for HR is a speaking club for HR people. Every week a small group meets online and talks through one HR topic in English, with a native-speaker host.",
+        what: [
+          "A new HR topic every week, close to what you deal with at work.",
+          "Vocabulary and an article or a video sent in advance, if you'd like to prepare.",
+          "HR people from other countries in the same room. You hear how someone else handled the same hard situation.",
+        ],
+        format: [
+          { label: "Group", value: "Up to 8 people" },
+          { label: "Where", value: "Online, in English" },
+          { label: "When", value: "Every week. Days, times and topics are in the chat" },
+        ],
+        topics: [
+          "Culture fit",
+          "Growing in your career without managing people",
+          "Would Google's and Netflix's famous practices work in your company?",
+        ],
+        joinUrl: "https://t.me/Unifyhub_English_for_HR",
+        joinLabel: "Join the chat in Telegram",
+        note: "All the details are in the club chat. It's in English: say hello there and we'll find you a group.",
+      },
+      // Название, подзаголовок и описания модулей дословно из плейбука (PDF «English for HR Playbook», август 2026).
+      guide: {
+        title: "The English for HR Playbook",
+        kicker: "Built from live sessions of the speaking club",
+        lead: "Fifteen conversations where the English costs you something if it comes out wrong. Ready language for each one: what to say, what not to say, and why it works.",
+        modules: [
+          { title: "Challenging a job spec you cannot fill", text: "Take an impossible wish list apart in the intake meeting, line by line, and leave with three real must-haves." },
+          { title: "Telling a manager the deadline will slip", text: "Say it early, name where the process is really stuck, and put four options on the table instead of an apology." },
+          { title: "Probing a warning sign in an interview", text: "Follow up on an answer that blames everyone else, twice, politely, then report what you heard so it survives challenge." },
+          { title: "Handling a resignation and the last two weeks", text: "Take the news, ask a question that gets a real reason, and offer support specific enough to be accepted." },
+          { title: "Pitching a people decision to the C-suite", text: "Read who actually decides, do the groundwork before the meeting, and put an idea so the decision happens in the room." },
+          { title: "Raising burnout with someone who says they are fine", text: "Ask the high performer a question they cannot answer with “all good”, and hand it to their manager without breaking trust." },
+          { title: "Giving recognition, and coaching a manager on theirs", text: "Praise that names the specific thing, and the conversation where you tell a manager theirs is not landing." },
+          { title: "Presenting engagement results nobody likes", text: "Deliver a score that has dropped, defend the method, and move the room from the number to the cause." },
+          { title: "Writing in public: reviews, candidates, employer brand", text: "Reply to a bad review and write rejections in a way that closes the gap between what you say and what people experience." },
+          { title: "Talking about your own impact", text: "Your work in business terms, in one line, for the interview where you are the candidate." },
+          // Пять модулей осеннего издания: по встречам клуба с сентября по ноябрь 2026.
+          { title: "Saying no without closing the door", text: "Decline a request that belongs to someone else, say whose it is, and leave the person with something more useful than a refusal.", isNew: true },
+          { title: "Coaching a manager who will not delegate", text: "Find what is stopping a manager from handing work over, and get one task out of his hands with a check-in he can live with.", isNew: true },
+          { title: "The career conversation with an expert who will not manage", text: "Ask a strong specialist what growth means to them, and make an offer with authority, a pay review and a next step in it.", isNew: true },
+          { title: "Challenging “not a culture fit” in a hiring debrief", text: "Ask what “not a fit” was based on, split values from sameness, and get the objection onto the scorecard or off the table.", isNew: true },
+          { title: "Answering “let’s do what Google does”", text: "Take a leader’s borrowed idea seriously, ask what made it work there, and bring back a version that fits here.", isNew: true },
+        ],
+        // Осеннее издание: 69 страниц, 15 модулей. Файл лежит в app/public/advent/, собран 9 декабря 2026
+        // из marketing/english-for-hr-playbook/ (старые страницы 3–45 без изменений, новые обложка, оглавление, модули 11–15 и страница о клубе).
+        url: "/advent/english-for-hr-playbook.pdf",
+        label: "Get the playbook (PDF)",
+        note: "Autumn 2026 edition: 69 pages, 15 modules, 2.5 MB.",
+      },
+    },
+  },
+];
+
+/**
+ * Окошки, снятые с календаря 9 декабря 2026, когда Ксения оставила десять окошек с 14 по 25 декабря:
+ * квиз (в сочельник всем не до него), «What did you actually say?» и «Thanking a colleague». Вернуть: перенести в ADVENT_WINDOWS и задать door.
+ */
+export const SHELVED_WINDOWS: AdventWindow[] = [
+  {
+    // С 7 декабря 2026 вместо окошка Марианны (она не участвует): тест по мотивам «Самый умный HR» от Giftery и живой финал.
+    // Финал Ксения ставит на предпоследний день календаря, поэтому дверца 11. Дату, время и ссылку вписать в event, когда будут.
+    number: 5,
+    title: "The Closer Quiz",
+    author: null,
+    brand: "UnifyHub",
+    guest: false,
+    format: "game",
+    formatLabel: "Quiz and live final",
+    summary: "Twelve questions on office English, December at work and this calendar. Then a live final online.",
+    inside: "A 12-question quiz you can take now, a message to challenge your team and the details of the live final.",
+    forWhom: "Anyone who wants to test their office English, and teams who like a bit of friendly competition.",
+    status: "ready",
+    duration: "5 minutes",
+    action: "Take the quiz",
+    paper: "wine",
+    link: "",
+    event: { date: "", time: "", timezone: "", place: "", onlineUrl: "", registrationUrl: "" },
+    content: QUIZ_CONTENT,
+  },
+  {
     number: 8,
     title: "What did you actually say?",
     author: null,
@@ -1171,8 +1421,8 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Game",
     summary: "Five conversations at work. Pick a reply and see how the other person hears it.",
     inside: "Five short situations in English, three possible replies in each, and a note on every reply.",
+    forWhom: "Anyone who writes and talks to colleagues in English and wants a better ear for tone.",
     status: "ready",
-    door: 1,
     duration: "5–7 minutes",
     action: "Play",
     paper: "kraft",
@@ -1332,45 +1582,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
-    number: 9,
-    title: "Break the Ice",
-    author: null,
-    brand: "UnifyHub",
-    guest: false,
-    format: "game",
-    formatLabel: "Game",
-    summary: "Crack the ice and find an end-of-year question for your team meeting.",
-    inside: "31 questions about the year that is ending, each frozen in a block of ice. Break one, or send the whole list to yourself.",
-    status: "ready",
-    door: 2,
-    duration: "1 minute per question",
-    action: "Play",
-    paper: "moss",
-    link: "",
-    content: ICE_BREAKER_CONTENT,
-  },
-  {
-    // Гость с 18 ноября 2026. Сначала в окошке стояла карта «The Interview Map» (теперь INTERVIEW_MAP_CONTENT, не привязана).
-    // 19 ноября 2026 Анастасия предложила игру для команды, и Ксения решила: у окошка одна аудитория и одна идея, игра.
-    // Что здесь чье, записано у CV_LINE_CONTENT. Анастасия текст еще не утвердила, поэтому на странице строка draft.
-    number: 10,
-    title: "The Line Missing From My CV",
-    author: "Anastasia Morozova",
-    brand: "Cool HR",
-    guest: true,
-    format: "game",
-    formatLabel: "Team game",
-    summary: "Everyone brings one line that isn't on their CV. Twenty minutes later the team knows who to ask for what.",
-    inside: "A demo round to play right now, the steps for the host, a message to send your team and English phrases for the game.",
-    status: "ready",
-    door: 3,
-    duration: "15–20 minutes",
-    action: "Play a round",
-    paper: "stripe",
-    link: "",
-    content: CV_LINE_CONTENT,
-  },
-  {
     number: 11,
     title: "Thanking a colleague",
     author: null,
@@ -1380,8 +1591,8 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Cards",
     summary: "Natural English phrases for thanking someone for something specific.",
     inside: "Six cards, each with a situation and a phrase you can copy into an email or chat.",
+    forWhom: "Anyone who wants to thank colleagues at the end of the year and say more than “Thanks a lot”.",
     status: "ready",
-    door: 4,
     duration: "3 minutes",
     action: "Open",
     paper: "milk",
@@ -1400,75 +1611,89 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
       ],
     },
   },
-  {
-    // Номер 12 и дверца 5 освободились после окошка «How to say no politely» (убрано 2 декабря 2026, копия в backups).
-    number: 12,
-    // Окошко преподавателей UnifyHub, придумано 2 декабря 2026. Запись еще не сделана, состав не набран.
-    title: "Old Fezziwig's Christmas ball",
-    author: null,
-    brand: "UnifyHub",
-    guest: false,
+];
+
+/* ───────── Отложено: Вера Соломатина ───────── */
+
+/**
+ * Окошко 6 с Верой Соломатиной (inDrive) убрано со страницы 18 ноября 2026: на ее место встала Ванесса Раат,
+ * а Вере Ксения покажет календарь отдельно. Чтобы вернуть Веру, поставьте VERA_GUEST в ADVENT_GUESTS
+ * и VERA_WINDOW в ADVENT_WINDOWS (и поменяйте номер окошка, если шестое занято).
+ */
+export const VERA_GUEST: AdventGuest = {
+    // Не приглашена на 17 ноября 2026, см. комментарий у окошка 6.
+    window: 6,
+    name: "Vera Solomatina",
+    role: "SVP of People and Culture",
+    company: "inDrive",
+    about: "Leads People and Culture for more than 3,000 employees in 48 countries.",
+    photo: "/advent/guests/vera-solomatina.jpg",
+    linkedin: "https://www.linkedin.com/in/solomatina-vera/",
+  };
+
+export const VERA_WINDOW: AdventWindow = {
+    // Вера еще не приглашена (17 ноября 2026): окошко стоит как предложение Ксении. Перед публикацией нужно ее согласие.
+    number: 6,
+    title: "One company in 48 countries",
+    author: "Vera Solomatina",
+    brand: "inDrive",
+    guest: true,
     format: "episode",
-    formatLabel: "Radio play",
-    summary: "Our teachers read the Christmas party scene from Dickens's A Christmas Carol, with a fiddle, a fire and the old words explained.",
-    inside: "The scene as a short radio play, a few lines from the text and the old words explained.",
-    status: "ready",
-    door: 5,
-    // Сцена около 1200 слов: при 150 словах в минуту и музыке около 8 минут. Уточнить после записи.
-    duration: "About 8 minutes",
+    formatLabel: "Conversation",
+    summary: "What helps people feel part of the same team when they work in different countries and languages.",
+    inside: "A conversation with a People leader. We'll agree the format with our guest.",
+    forWhom: "HR in companies with teams spread across several countries.",
+    status: "soon",
+    duration: null,
     action: "Open",
-    paper: "kraft",
+    paper: "milk",
     link: "",
     content: {
-      kind: "radio-play",
-      draft: "Draft. The recording isn't made yet. The readers are UnifyHub teachers, and their names go here once they've agreed.",
-      intro: [
-        "A Christmas Carol came out in December 1843, and people have been reading it aloud at Christmas ever since. We picked one scene from it.",
-        "Long before he became a miser, young Ebenezer Scrooge was an apprentice to old Mr Fezziwig. On Christmas Eve, Fezziwig stops work at seven, clears the warehouse and throws a party for everyone in the business, from the clerks to the cook and the milkman. Years later, the Ghost of Christmas Past takes Scrooge back to watch it.",
-        "Our teachers read it as a radio play: five voices, a fiddle and a fire. Play it at the end of your last call of the year, or listen on your own with the words below.",
-      ],
-      pull: { text: "The happiness he gives is quite as great as if it cost a fortune.", who: "Scrooge, about old Fezziwig" },
-      source: {
-        title: "A Christmas Carol",
-        author: "Charles Dickens",
-        year: "1843",
-        url: "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
-        label: "Read the whole book free at Standard Ebooks",
-      },
-      cast: [
-        { role: "Narrator", note: "Carries the story from seven o'clock to the first dance.", who: "" },
-        { role: "Second narrator", note: "Takes over for the supper, Sir Roger de Coverley and the goodbyes at the door.", who: "" },
-        { role: "Old Fezziwig", note: "Scrooge's first master. Loud, kind and very fond of dancing.", who: "" },
-        { role: "Scrooge", note: "Watches his younger self and forgets to be grumpy.", who: "" },
-        { role: "The Ghost of Christmas Past", note: "Asks why such a small party matters so much.", who: "" },
-      ],
-      // Дословно по изданию Standard Ebooks (CC0), Stave Two. У Диккенса в оригинале «to-night», в этом издании «tonight».
-      lines: [
-        { who: "Old Fezziwig", text: "Yo ho, my boys! No more work tonight. Christmas Eve, Dick. Christmas, Ebenezer!" },
-        { who: "Old Fezziwig", text: "Clear away, my lads, and let's have lots of room here!" },
-        { who: "The Ghost", text: "A small matter, to make these silly folks so full of gratitude." },
-        { who: "Scrooge", text: "He has the power to render us happy or unhappy; to make our service light or burdensome; a pleasure or a toil." },
-      ],
-      words: [
-        { word: "'prentice", meaning: "An apprentice: a young person learning a trade from a master." },
-        { word: "shutters", meaning: "Wooden panels put over the shop windows at closing time." },
-        { word: "before a man can say Jack Robinson", meaning: "Very quickly." },
-        { word: "forfeits", meaning: "A party game: you give up a small thing and do something silly to get it back." },
-        { word: "negus", meaning: "A hot drink of port or sherry with water, sugar and spices." },
-        { word: "cold roast, cold boiled", meaning: "Big pieces of roast and boiled meat, served cold for everyone to share." },
-        { word: "porter", meaning: "A dark beer." },
-        { word: "Sir Roger de Coverley", meaning: "An English country dance, often the last one of the evening." },
-      ],
-      audio: null,
-      audioNote: "We record in December. The radio play will be here when the window opens.",
-      howTo: [
-        "If English is a second language for your team, send round the old words before you listen.",
-        "Play it in the last ten minutes of your final call of the year.",
-        "Afterwards, ask one question: who was the Fezziwig of your year? Someone who made work lighter with something small.",
+      kind: "planned",
+      points: [
+        "A conversation with Vera about keeping one culture across many countries.",
+        "A few questions an HR team can ask itself at the end of the year.",
       ],
     },
+  };
+
+/* ───────── Отложено: Марианна Хаджиандониу ───────── */
+
+/** Окошко 5 Марианны убрано 7 декабря 2026 (она не участвует), на его месте тест. Чтобы вернуть, поставьте обе константы обратно. */
+export const MARIANNA_GUEST: AdventGuest = {
+  window: 5,
+  name: "Marianna Hadjiandoniou",
+  role: "Founder and Director",
+  company: "PERHA Group",
+  about: "More than 25 years in HR across tech, iGaming, fintech and banking. General Secretary of the Cyprus National Paralympic Committee.",
+  photo: "/advent/guests/marianna-hadjiandoniou.jpg",
+  linkedin: "https://www.linkedin.com/in/bizandlove/",
+};
+
+export const MARIANNA_WINDOW: AdventWindow = {
+  number: 5,
+  title: "Doing something good together",
+  author: "Marianna Hadjiandoniou",
+  brand: "PERHA Group",
+  guest: true,
+  format: "episode",
+  formatLabel: "Podcast episode",
+  summary: "How a team can end the year by giving, and what it does for the people who take part.",
+  inside: "A conversation on HR Unwritten and a simple plan for a team.",
+  forWhom: "HR people looking for a year-end tradition that includes everyone.",
+  status: "soon",
+  duration: null,
+  action: "Open",
+  paper: "stripe",
+  link: "",
+  content: {
+    kind: "planned",
+    points: [
+      "A conversation with Marianna about bringing people together around a good cause, in a company and beyond it.",
+      "A simple plan for one thing your team can do together before the holidays.",
+    ],
   },
-];
+};
 
 /* ───────── Вспомогательное ───────── */
 
@@ -1517,12 +1742,22 @@ export function teamMessage(w: AdventWindow, url: string): string {
   return `Found this for our last calls of the year.\n\n${w.title}${by ? ` (${by})` : ""}\n${w.summary}${time}\n\n${url}`;
 }
 
-/* ───────── Номера на дверцах ─────────
-   На странице показаны только готовые окошки, и на дверцах они идут по порядку открытия (поле door): 1, 2, 3…
-   Адрес окошка (#window-N) остается по его number, чтобы старые ссылки работали. У окошек, которые еще готовятся, номера на дверце нет. */
-export const READY_WINDOWS = ADVENT_WINDOWS.filter((w) => w.status === "ready").sort((a, b) => (a.door ?? 99) - (b.door ?? 99));
+/* ───────── Расписание и номера на дверцах ─────────
+   Десять окошек, по одному в рабочий день с 14 по 25 декабря 2026 (решение Ксении 9 декабря). Поле door: день по порядку, 1–10.
+   Адрес окошка (#window-N) остается по его number, чтобы старые ссылки работали. Окошко без door в календаре не показано. */
+export const ADVENT_DATES = ["14 December", "15 December", "16 December", "17 December", "18 December", "21 December", "22 December", "23 December", "24 December", "25 December"] as const;
+
+/** Все окошки календаря по порядку дней, включая те, что еще готовятся. */
+export const SCHEDULED_WINDOWS = ADVENT_WINDOWS.filter((w) => w.door !== undefined).sort((a, b) => (a.door ?? 99) - (b.door ?? 99));
+
+/** Окошки, которые уже можно открыть. */
+export const READY_WINDOWS = SCHEDULED_WINDOWS.filter((w) => w.status === "ready");
 
 export function doorNumber(w: AdventWindow): number | null {
-  if (w.status !== "ready") return null;
-  return w.door ?? READY_WINDOWS.findIndex((item) => item.number === w.number) + 1;
+  return w.door ?? null;
+}
+
+/** День окошка, например "14 December". null, если окошка нет в расписании. */
+export function windowDate(w: AdventWindow): string | null {
+  return w.door ? ADVENT_DATES[w.door - 1] ?? null : null;
 }

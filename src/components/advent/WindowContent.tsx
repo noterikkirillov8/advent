@@ -7,6 +7,7 @@ import { CvLineGame } from "./CvLineGame";
 import { DialogueGame } from "./DialogueGame";
 import { Episode } from "./Episode";
 import { FollowList } from "./FollowList";
+import { Gift } from "./Gift";
 import { IceBreaker } from "./IceBreaker";
 import { InterviewMap } from "./InterviewMap";
 import { Quiz } from "./Quiz";
@@ -47,6 +48,8 @@ export function WindowContent({ window: w }: { window: AdventWindow }) {
       return <TeamKit content={c} guest={guestOf(w)} />;
     case "episode":
       return <Episode content={c} guest={guestOf(w)} />;
+    case "gift":
+      return <Gift content={c} />;
     case "radio-play":
       return <RadioPlay content={c} />;
     case "quiz":

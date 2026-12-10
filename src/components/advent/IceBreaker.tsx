@@ -545,7 +545,7 @@ export function IceBreaker({ content, standalone = false }: { content: Content; 
 
       {standalone && (
         <p className="adv-ice-page-note">
-          This is one of twelve windows in Closer, the UnifyHub end-of-year advent calendar for teams.{" "}
+          This is one of ten windows in Closer, the UnifyHub end-of-year advent calendar for teams.{" "}
           <a
             className="adv-link"
             href="/"

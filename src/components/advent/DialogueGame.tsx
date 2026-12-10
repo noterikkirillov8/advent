@@ -62,8 +62,8 @@ export function DialogueGame({ game }: { game: Game }) {
         </div>
 
         <aside className="adv-invite">
-          <p className="adv-invite-text">Enjoyed listening for tone? On LinkedIn, Ksenia shares ideas for international teams, conversations with HR leaders and materials on English for work.</p>
-          <OutLink className="adv-btn adv-btn-wine" href={ADVENT_CONFIG.linkedinFollowUrl}>Follow Ksenia on LinkedIn</OutLink>
+          <p className="adv-invite-text">Enjoyed listening for tone? On LinkedIn, UnifyHub shares ideas for international teams, conversations with HR leaders and materials on English for work.</p>
+          <OutLink className="adv-btn adv-btn-wine" href={ADVENT_CONFIG.linkedinFollowUrl}>Follow UnifyHub on LinkedIn</OutLink>
         </aside>
       </div>
     );

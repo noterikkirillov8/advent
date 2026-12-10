@@ -1,15 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ADVENT_CONFIG, ADVENT_WINDOWS, READY_WINDOWS, doorNumber, guestOf, teamMessage, windowBy, windowHash, windowPath, type AdventWindow } from "@/lib/advent";
+import { ADVENT_CONFIG, ADVENT_WINDOWS, SCHEDULED_WINDOWS, doorNumber, guestOf, teamMessage, windowBy, windowDate, windowHash, windowPath, type AdventWindow } from "@/lib/advent";
 import { CopyButton, IconArrow, IconClose, OutLink, ShareButton } from "./bits";
 import { flakePath } from "./Festive";
 import { WindowContent } from "./WindowContent";
 
 const OPENED_KEY = "unifyhub-advent-opened";
-const DOORS_KEY = "closer-advent-opened";
 
 /* ───────── Дверца раскрывается в окошко ─────────
    View Transitions: бумага дверцы вырастает в панель, большая цифра переезжает в заголовок, при закрытии все уходит обратно.
@@ -29,11 +27,9 @@ function visibleDoor(n: number): HTMLElement | null {
 
 /** Фото за дверцей готового окошка (по его number). Если фото нет, за дверцей темно-зеленое поле. У гостя с логотипом своя светлая дверца. */
 const DOOR_PHOTOS: Record<number, string> = {
-  8: "/advent/deck/windows/game-couple.webp",
   9: "/advent/deck/windows/question-box.webp",
-  10: "/advent/deck/windows/game-fireplace.webp",
-  11: "/advent/deck/windows/gift-woman.webp",
   12: "/advent/deck/windows/game-fireplace.webp",
+  13: "/advent/deck/windows/gift-woman.webp",
 };
 
 /** Номер окошка из адреса вида #window-8. */
@@ -54,43 +50,15 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
   const [opened, setOpened] = useState<number[]>([]);
   const openedRef = useRef<number[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
-  // Створки: какие дверцы открыты (запоминается в браузере) и надо ли открывать без анимации (из хранилища и по ссылке).
-  const [doors, setDoors] = useState<number[]>([]);
-  const [instant, setInstant] = useState(false);
-  const doorsRef = useRef<number[]>([]);
   const morphRun = useRef(0);
   const tagged = useRef(new Set<HTMLElement>());
   // Окошко, открытое с дверцы, кладет свой адрес в историю: кнопка «Назад» на телефоне закрывает окошко, а не уходит со страницы.
   const pushed = useRef(false);
   const activeNum = useRef<number | null>(null);
 
-  const unlock = useCallback((n: number, animate: boolean) => {
-    if (doorsRef.current.includes(n)) return;
-    doorsRef.current = [...doorsRef.current, n];
-    setInstant(!animate);
-    setDoors(doorsRef.current);
-    try { localStorage.setItem(DOORS_KEY, JSON.stringify(doorsRef.current)); } catch { /* хранилище недоступно */ }
-  }, []);
-
-  // Створка распахивается по клику, Enter или пробелу; фокус уходит на главную кнопку карточки под ней.
-  const unlockDoor = (n: number) => {
-    unlock(n, true);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`.adv-door[data-window="${n}"]`)?.focus({ preventScroll: true }));
-  };
-
-  const resetDoors = () => {
-    doorsRef.current = [];
-    setInstant(false);
-    setDoors([]);
-    try { localStorage.removeItem(DOORS_KEY); } catch { /* хранилище недоступно */ }
-    // Кнопка «Close all doors» исчезает вместе с фокусом: возвращаем его на первую дверцу.
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(".adv-leaf")?.focus({ preventScroll: true }));
-  };
-
   const open = useCallback((n: number) => {
     const w = ADVENT_WINDOWS.find((item) => item.number === n);
     if (!w) return;
-    if (w.status === "ready") unlock(n, false);
     setActive(w);
     activeNum.current = n;
     setRun((value) => value + 1);
@@ -101,7 +69,7 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
     openedRef.current = next;
     setOpened(next);
     try { localStorage.setItem(OPENED_KEY, JSON.stringify(next)); } catch { /* хранилище недоступно: просто не запоминаем */ }
-  }, [unlock]);
+  }, []);
 
   /**
    * Смена «дверца ↔ окошко» через View Transition. from — что раскрывается сейчас, to — во что после update().
@@ -158,14 +126,6 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
 
   // Открытые окошки запоминаем только в этом браузере. Окошко из адреса открываем сразу.
   useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(DOORS_KEY) ?? "[]");
-      if (Array.isArray(stored) && stored.length) {
-        doorsRef.current = [...new Set([...doorsRef.current, ...stored.filter((n): n is number => typeof n === "number")])];
-        setInstant(true);
-        setDoors(doorsRef.current);
-      }
-    } catch { /* нет доступа к хранилищу */ }
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(OPENED_KEY) ?? "[]");
       if (Array.isArray(saved)) {
@@ -231,23 +191,27 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
     <div className="adv-wrap">
       <div className="adv-field-head">
         <h2 className="adv-h2" id="calendar-title">Pick any <mark className="adv-hl">window</mark></h2>
+        <p className="adv-field-sub">One window for every working day from 14 to 25 December. Open them in any order, without signing up.</p>
       </div>
 
       <div className="adv-cab">
         {/* Пряничный человечек сидит на краю шкафчика, как на слайде «Customize Your Advent Calendar». */}
-        <Image className="adv-ginger" src="/advent/deck/gingerbread-one.webp" alt="" width={500} height={585} sizes="90px" />
-        <ul className={`adv-grid${instant ? " is-instant" : ""}`} aria-labelledby="calendar-title">
-          {READY_WINDOWS.map((w) => {
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="adv-ginger" src="/advent/deck/gingerbread-one.webp" alt="" width={500} height={585} loading="lazy" />
+        <ul className="adv-grid" aria-labelledby="calendar-title">
+          {SCHEDULED_WINDOWS.map((w) => {
             const no = doorNumber(w);
             const guest = guestOf(w);
             const photo = DOOR_PHOTOS[w.number];
             return (
               <li key={w.number} data-n={w.number}>
-                {/* Закрытая створка лежит поверх карточки и сама кнопка; карточка под ней inert, пока створку не откроют. */}
-                <div className={doors.includes(w.number) ? "adv-slot is-open" : "adv-slot"}>
-                <button type="button" className="adv-door" data-window={w.number} inert={!doors.includes(w.number)} onClick={() => openFromDoor(w.number)}>
+                {/* Дверца на петле слева приоткрыта, за ней окошко: фото, номер, название и кнопка. Вся дверца — одна кнопка. */}
+                <button type="button" className={opened.includes(w.number) ? "adv-door is-open" : "adv-door"} data-window={w.number} onClick={() => openFromDoor(w.number)}>
                   <span className={guest?.portraitDoor ? "adv-inside adv-inside-guest" : "adv-inside"}>
-                    {photo && !guest?.portraitDoor && <Image className="adv-inside-photo" src={photo} alt="" width={640} height={420} sizes="(max-width: 900px) 100vw, 380px" />}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {photo && !guest?.portraitDoor && <img className="adv-inside-photo" src={photo} alt="" width={640} height={420} loading="lazy" />}
+                    {/* На окошках UnifyHub вместо таблички гостя стоит логотип: он набран шрифтом, как в шапке сайта. */}
+                    {!w.guest && <span className="adv-door-brand" aria-hidden="true"><b>UNIFY</b>HUB</span>}
                     {guest?.portraitDoor && (
                       /* Легкий праздник на дверце гостя: еловая ветка с шишками и шаром в углу, три бледные снежинки и снежный край снизу. */
                       <span className="adv-guest-deco" aria-hidden="true">
@@ -256,13 +220,15 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
                           <path d={flakePath(8)} transform="translate(50 62) rotate(-12)" />
                           <path d={flakePath(6)} transform="translate(104 78)" />
                         </svg>
-                        <Image className="adv-guest-sprig" src="/advent/deck/garland-fir.webp" alt="" width={1600} height={896} sizes="140px" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className="adv-guest-sprig" src="/advent/deck/garland-fir.webp" alt="" width={1600} height={896} loading="lazy" />
                       </span>
                     )}
                     {guest?.portraitDoor ? (
                       <span className="adv-guest-row">
                         <span className="adv-guest-face">
-                          <Image className="adv-guest-portrait" src={guest.photo} alt="" width={120} height={120} sizes="64px" />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img className="adv-guest-portrait" src={guest.photo} alt="" width={120} height={120} loading="lazy" />
                           {/* Квадратный знак компании: значок на углу фото, как у профиля. */}
                           {guest.companyLogo && !guest.companyLogo.wide && (
                             /* eslint-disable-next-line @next/next/no-img-element */
@@ -294,36 +260,30 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
                     {/* Длинное название гостя не сокращаем, только набираем мельче, чтобы кнопка осталась на дверце. */}
                     <span className={w.title.length > 40 ? "adv-door-title adv-door-title-long" : "adv-door-title"}>{w.title}</span>
                     <span className="adv-door-meta">
-                      {w.formatLabel}{w.duration && <span className="adv-door-dur"> · {w.duration}</span>}
-                      {opened.includes(w.number) && <span className="adv-door-opened"> · Opened</span>}
+                      {/* День окошка: с 14 по 25 декабря открывается по одному в рабочий день. */}
+                      <span className="adv-door-date">{windowDate(w)}</span> · {w.formatLabel}{w.duration && <span className="adv-door-dur"> · {w.duration}</span>}
                     </span>
                     {guest && !guest.portraitDoor && (
                       <span className="adv-door-who">
-                        <Image className="adv-door-face" src={guest.photo} alt="" width={44} height={44} sizes="24px" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className="adv-door-face" src={guest.photo} alt="" width={44} height={44} loading="lazy" />
                         <span className="adv-door-by">{windowBy(w)}</span>
                       </span>
                     )}
                     <span className="sr-only">{w.summary} </span>
-                    <span className="adv-door-act">{w.action} <IconArrow /></span>
+                    {w.status === "soon" ? <span className="adv-door-act adv-door-act-soon">Coming soon</span> : <span className="adv-door-act">{w.action} <IconArrow /></span>}
                   </span>
-</button>
-                <button type="button" className="adv-leaf" tabIndex={doors.includes(w.number) ? -1 : 0} aria-label={`Open window ${no}: ${w.title}`} aria-hidden={doors.includes(w.number) || undefined} onClick={() => unlockDoor(w.number)}>
-                  <span className="adv-leaf-num" aria-hidden="true">{no}</span>
-                  <span className="adv-knob" aria-hidden="true" />
+                  <span className="adv-leaf" aria-hidden="true">
+                    <span className="adv-leaf-num">{no}</span>
+                    {/* На закрытой дверце видны номер и день. Дверца открывается по клику и остается открытой в этом браузере. */}
+                    <span className="adv-leaf-date">{windowDate(w)}</span>
+                    <span className="adv-knob" />
+                  </span>
                 </button>
-                </div>
               </li>
             );
           })}
-          {/* Последняя дверца закрыта: новые окошки появляются в декабре. */}
-          <li className="adv-more">
-            <span className="adv-leaf">
-              <span className="adv-more-text">More windows open through December.</span>
-              <span className="adv-knob" aria-hidden="true" />
-            </span>
-          </li>
         </ul>
-        {doors.length > 0 && <p className="adv-reset"><button type="button" className="adv-link" onClick={resetDoors}>Close all doors</button></p>}
       </div>
 
       <dialog
@@ -339,7 +299,7 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
           <article className="adv-panel" key={run}>
             <div className="adv-panel-bar">
               <span className="adv-panel-strip" aria-hidden="true">UNIFYHUB</span>
-              <span className="adv-panel-tag">{activeNo ? `Window ${activeNo} · ` : ""}{active.formatLabel}{active.duration ? ` · ${active.duration}` : ""}</span>
+              <span className="adv-panel-tag">{activeNo ? `Window ${activeNo} · ${windowDate(active)} · ` : ""}{active.formatLabel}{active.duration ? ` · ${active.duration}` : ""}</span>
               <button type="button" className="adv-close" onClick={close} aria-label={activeNo ? `Close window ${activeNo}` : "Close the window"}>
                 <IconClose />
               </button>
@@ -356,6 +316,7 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
             <div className="adv-panel-body">
               <dl className="adv-meta">
                 <div><dt>What&apos;s inside</dt><dd>{active.inside}</dd></div>
+                <div><dt>Who it&apos;s for</dt><dd>{active.forWhom}</dd></div>
               </dl>
 
               <WindowContent window={active} />
@@ -381,6 +342,7 @@ export function Calendar({ openWindow }: { openWindow?: number }) {
               <section className="adv-team" aria-labelledby="adv-team-title">
                 <div>
                   <h3 className="adv-h4" id="adv-team-title">Bring it to your team</h3>
+                  <p className="adv-muted">We&apos;ll copy a short message with the link. Paste it into Slack, Teams or your team chat.</p>
                 </div>
                 <CopyButton
                   className="adv-btn adv-btn-primary"
