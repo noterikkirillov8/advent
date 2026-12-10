@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { type AdventContent, type AdventGuest } from "@/lib/advent";
 import { CopyButton, IconArrow } from "./bits";
@@ -13,8 +14,7 @@ const PICKED_KEY = "unifyhub-advent-traits";
 function Bauble({ n }: { n: number }) {
   return (
     <span className="adv-trait-bauble" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="adv-trait-sprig" src="/advent/deck/garland-fir.webp" alt="" width={1600} height={896} loading="lazy" />
+      <Image className="adv-trait-sprig" src="/advent/deck/garland-fir.webp" alt="" width={1600} height={896} sizes="200px" />
       <span className="adv-trait-ball"><span>{n}</span></span>
     </span>
   );

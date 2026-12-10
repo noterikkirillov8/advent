@@ -92,23 +92,23 @@ function useFlash(): [string, (state: string) => void] {
 }
 
 /** Кнопка копирования. getText вместо text, если текст нужно собрать в момент нажатия (например, с адресом страницы). */
-export function CopyButton({ text, getText, label = "Copy", className = "adv-btn adv-btn-quiet" }: { text?: string; getText?: () => string; label?: string; className?: string }) {
+export function CopyButton({ text, getText, label = "Copy", done = "Copied", className = "adv-btn adv-btn-quiet" }: { text?: string; getText?: () => string; label?: string; done?: string; className?: string }) {
   const [state, flash] = useFlash();
   return (
     <button type="button" className={className} onClick={async () => flash((await writeClipboard(getText ? getText() : text ?? "")) ? "ok" : "fail")}>
       {state === "ok" ? <IconCheck /> : <IconCopy />}
-      <span aria-live="polite">{state === "ok" ? "Copied" : state === "fail" ? "Couldn't copy. Select the text instead" : label}</span>
+      <span aria-live="polite">{state === "ok" ? done : state === "fail" ? "Couldn't copy. Select the text instead" : label}</span>
     </button>
   );
 }
 
 /* ───────── Share this window ───────── */
 
-/** Системное меню отправки, а где его нет, копирование ссылки. Ничего не публикует само. */
-export function ShareButton({ title, hash }: { title: string; hash: string }) {
+/** Системное меню отправки, а где его нет, копирование ссылки. Ничего не публикует само. path: отдельный адрес окошка, /advent/window/N. */
+export function ShareButton({ title, path }: { title: string; path: string }) {
   const [state, flash] = useFlash();
   const share = async () => {
-    const url = `${location.origin}${location.pathname}${hash}`;
+    const url = `${location.origin}${path}`;
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url });

@@ -548,10 +548,10 @@ export function IceBreaker({ content, standalone = false }: { content: Content; 
           This is one of twelve windows in Closer, the UnifyHub end-of-year advent calendar for teams.{" "}
           <a
             className="adv-link"
-            href="/advent"
+            href="/"
             onClick={(e) => {
               // Календарь нельзя показать в рамке Telegram: открываем его во внешнем браузере.
-              if (inTelegram && openExternal(new URL("/advent", window.location.href).href)) e.preventDefault();
+              if (inTelegram && openExternal(new URL("/", window.location.href).href)) e.preventDefault();
             }}
           >
             Open the calendar

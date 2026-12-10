@@ -1,0 +1,12 @@
+# Replit app "closer-advent" (closer-advent.replit.app): a static deployment built from this repo.
+modules = ["nodejs-22"]
+run = "npx next dev -H 0.0.0.0 -p 3000"
+
+[deployment]
+deploymentTarget = "static"
+build = ["sh", "-c", "npm ci && npm run build"]
+publicDir = "out"
+
+[[ports]]
+localPort = 3000
+externalPort = 80

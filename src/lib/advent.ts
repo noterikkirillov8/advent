@@ -21,8 +21,8 @@ export const ADVENT_CONFIG = {
   unifyhubUrl: "https://unifyhub.eu",
   /** Прямая ссылка на мини-приложение Telegram из BotFather, например "https://t.me/<bot>/ice". Пока пусто: тогда в «Send to myself» уходит адрес страницы /advent/ice. */
   telegramAppUrl: "",
-  /** Страница подкаста HR Unwritten. Пока пусто. */
-  podcastUrl: "",
+  /** Страница подкаста HR Unwritten на сайте UnifyHub (так она стоит в постах и приглашениях гостям). */
+  podcastUrl: "https://unifyhub.eu/podcast",
   /** Адрес для связи в подвале. Пока пусто. */
   contactEmail: "",
 
@@ -204,7 +204,23 @@ export type AdventContent =
       audioNote: string;
       howTo: string[];
     }
+  /**
+   * Тест «The Closer Quiz» (по мотивам игры Giftery «Самый умный HR», решение Ксении 7 декабря 2026):
+   * вопросы с тремя ответами, итог по числу верных, вызов команде. live: живой финал, его дата и ссылка в event окошка.
+   */
+  | {
+      kind: "quiz";
+      draft?: string;
+      intro: string;
+      questions: QuizQuestion[];
+      /** Итог по числу верных ответов: первый, у которого min не больше результата, считая с конца. */
+      results: { min: number; title: string; text: string }[];
+      live: { title: string; points: string[] };
+    }
   | { kind: "planned"; points: string[]; note?: string };
+
+/** Вопрос теста: тема, вопрос, ответы, номер верного и короткое объяснение после ответа. */
+export type QuizQuestion = { topic: string; question: string; options: string[]; answer: number; note: string };
 
 export type AdventEvent = {
   /** Например "17 December 2026". Пусто, пока дата не согласована. */
@@ -237,7 +253,6 @@ export type AdventWindow = {
   /** «What's inside» в открытом окошке. */
   inside: string;
   /** «Who it's for». */
-  forWhom: string;
   status: AdventStatus;
   /** Сколько времени занимает. null, пока неизвестно. */
   duration: string | null;
@@ -321,7 +336,7 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     about: "With Mike Myers, he founded the Comedy Store Players. His book In the Moment was shortlisted for Business Book of the Year 2024.",
     // Его биография из письма 25 ноября 2026 (тред «I'm in?»), слово в слово.
     bio: "Neil Mullarkey is a global keynote speaker and C-Suite adviser helping leaders and teams succeed in an unscripted world. He helps people communicate better, collaborate more creatively and adapt to change. He speaks at company conferences, leadership summits and sales kickoffs, as well as facilitating group workshops and coaching senior leaders.\n\nYou may recognise him from his performances in 'Whose Line Is it Anyway' and two 'Austin Powers' movies. With Mike Myers, he founded the Comedy Store Players (and holds a Guinness World Record with them) but retired from the team in January 2026 to focus on his corporate practice, which has taken him to 26 countries over the last quarter of a century, with the likes of Google, Unilever, Vodafone and HSBC. He is a guest lecturer on London Business School’s 'Next Level Leadership' course. His book, 'In the Moment: Build Your Confidence, Communication and Creativity at Work' was shortlisted for Business Book of the Year Award 2024.",
-    // Фото пока из LinkedIn; свое фото (April 2023Neilret.jpeg) он прислал 25 ноября, но оно еще не скачано.
+    // Его собственное фото (April 2023Neilret.jpeg из письма 25 ноября), обрезано в квадрат 600 px 3 декабря 2026; LinkedIn-фото в social/advent-invitations/neil-update-2026-12-03/.
     photo: "/advent/guests/neil-mullarkey.jpg",
     linkedin: "https://www.linkedin.com/in/neilmullarkey/",
     website: "https://neilmullarkey.com/",
@@ -356,15 +371,7 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     // Цветной логотип из шапки laughology.co.uk (Clip-path-group1.svg), скачан с согласия Ксении 30 ноября 2026.
     companyLogo: { src: "/advent/guests/laughology-logo.svg", wide: true },
   },
-  {
-    window: 5,
-    name: "Marianna Hadjiandoniou",
-    role: "Founder and Director",
-    company: "PERHA Group",
-    about: "More than 25 years in HR across tech, iGaming, fintech and banking. General Secretary of the Cyprus National Paralympic Committee.",
-    photo: "/advent/guests/marianna-hadjiandoniou.jpg",
-    linkedin: "https://www.linkedin.com/in/bizandlove/",
-  },
+  // Марианна Хаджиандониу в календаре не участвует (Ксения, 7 декабря 2026).
   {
     // С 18 ноября 2026 вместо Веры Соломатиной (Ксения покажет календарь Вере отдельно). Роль и факты из ее профиля LinkedIn.
     window: 6,
@@ -373,14 +380,15 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     role: "Founder",
     company: "The Talent Hunter",
     about: "Runs AI Fluency Workshops for talent acquisition teams and trains recruiters to use AI with judgement. Global keynote speaker, based in South Africa.",
-    // Фото с подкаста, как она просила: кадр из обложки выпуска на unifyhub.eu/podcast/ai-in-recruitment-vanessa-raath (25 ноября 2026, по команде Ксении).
-    photo: "/advent/guests/vanessa-raath-podcast.jpg",
+    // Ее собственное фото «Headshot.jpg» из письма от 26 ноября 2026 («I am sending over a better logo and photo»), поставлено 3 декабря 2026.
+    // До этого был кадр с обложки подкаста: /advent/guests/vanessa-raath-podcast.jpg.
+    photo: "/advent/guests/vanessa-raath-headshot.jpg",
     linkedin: "https://www.linkedin.com/in/vanessaraath/",
     // Ссылки и био из ее письма Ксении от 25 ноября 2026.
     website: "https://www.vanessaraath.com/",
-    // Логотип с ее сайта (vanessaraath.com/wp-content/uploads/2020/12/vanessa-raath-logo-logo.png), скачан с согласия Ксении 25 ноября 2026.
+    // Логотип «High Res Logo.jpeg» из ее письма от 26 ноября 2026, поставлен 3 декабря 2026 (до этого лого с ее сайта, vanessaraath-logo.png).
     portraitDoor: true,
-    logo: "/advent/guests/vanessa-raath-logo.png",
+    logo: "/advent/guests/vanessa-raath-logo-hires.jpg",
     links: [
       { label: "AI Fluency Workshops", url: "https://www.vanessaraath.com/" },
       { label: "Recruitment RewAIred on Substack", url: "https://recruitmentrewaired.substack.com/" },
@@ -423,6 +431,117 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     companyLogo: { src: "/advent/guests/cool-hr-logo.jpg" },
   },
 ];
+
+/* ───────── The Closer Quiz ───────── */
+
+/**
+ * Тест окошка 5. Вопросы предложены и утверждены Ксенией 7 декабря 2026 («Утверждаю»).
+ * Вопросы про окошки гостей взяты из их же текстов на этой странице. Номера дверей в тексты не пишем: они могут поменяться.
+ */
+export const QUIZ_CONTENT: Extract<AdventContent, { kind: "quiz" }> = {
+  kind: "quiz",
+  intro: "Twelve questions, three answers each. Some are about what English speakers say at work and what they actually mean, some about December in the office, and a few about the other windows of this calendar.",
+  questions: [
+    {
+      topic: "Said vs meant",
+      question: "A British colleague says your plan is “quite good”. What do they most likely mean?",
+      options: ["It's excellent", "It's fine, but they hoped for more", "They haven't read it yet"],
+      answer: 1,
+      note: "In British English, “quite” before a word like “good” usually softens it: fine, not great.",
+    },
+    {
+      topic: "Meeting English",
+      question: "Someone on a call says “Let's take this offline.” What happens next?",
+      options: ["Everyone turns their cameras off", "The topic is discussed later, outside this meeting", "The call ends straight away"],
+      answer: 1,
+      note: "It means: let's talk about it separately, with only the people who need to be there.",
+    },
+    {
+      topic: "December at work",
+      question: "Your team is doing Secret Santa. What do you do?",
+      options: ["Buy a present for the whole team", "Secretly give a present to one colleague picked at random", "Dress up as Santa for the party"],
+      answer: 1,
+      note: "Everyone draws one name, buys that person a small present within an agreed budget and doesn't say who it's from.",
+    },
+    {
+      topic: "Inside this calendar",
+      question: "In Anastasia Morozova's team game, everyone writes one line that isn't on…",
+      options: ["their to-do list", "their CV or LinkedIn", "the team chat"],
+      answer: 1,
+      note: "Then the team guesses whose line is whose. You can play a demo round in Anastasia's window.",
+    },
+    {
+      topic: "Said vs meant",
+      question: "“With the greatest respect…” usually comes right before…",
+      options: ["a compliment", "a disagreement", "a thank-you"],
+      answer: 1,
+      note: "It's a polite warning that the speaker is about to disagree, sometimes quite strongly.",
+    },
+    {
+      topic: "Meeting English",
+      question: "“Can we park this for now?” means…",
+      options: ["Let's drop the idea for good", "Let's put it aside and come back to it later", "Let's vote on it now"],
+      answer: 1,
+      note: "Parking a topic keeps the meeting moving. A good host writes it down and comes back to it.",
+    },
+    {
+      topic: "December at work",
+      question: "An email reply says “OOO until 5 January”. What does OOO stand for?",
+      options: ["Out of office", "Only one option", "On our own"],
+      answer: 0,
+      note: "The person is away and will read your email when they're back.",
+    },
+    {
+      topic: "Inside this calendar",
+      question: "Vanessa Raath says learning AI is…",
+      options: ["a sprint", "an ultramarathon", "a team relay"],
+      answer: 1,
+      note: "“An ultramarathon, not a sprint”, so switching off for a while is allowed too. Her five cards are in Vanessa's window.",
+    },
+    {
+      topic: "Said vs meant",
+      question: "Your manager reads your report and says “Not bad at all!” How did it go?",
+      options: ["Not very well", "Well", "They didn't really say"],
+      answer: 1,
+      note: "Understatement: “not bad at all” is real praise.",
+    },
+    {
+      topic: "Meeting English",
+      question: "A colleague asks you to “loop them in”. What should you do?",
+      options: ["Keep them informed", "Call them back", "Put them in charge"],
+      answer: 0,
+      note: "Add them to the emails or the chat, so they know what's going on.",
+    },
+    {
+      topic: "December at work",
+      question: "In the UK, 26 December is a public holiday. What is it called?",
+      options: ["Boxing Day", "Gift Day", "Second Christmas Day"],
+      answer: 0,
+      note: "In Germany, Poland and the Netherlands the same day is called Second Christmas Day.",
+    },
+    {
+      topic: "Inside this calendar",
+      question: "In A Christmas Carol, what time does old Fezziwig stop work on Christmas Eve?",
+      options: ["Five o'clock", "Seven o'clock", "Nine o'clock"],
+      answer: 1,
+      note: "Then he clears the warehouse and throws a party for everyone. Our teachers read the scene in the last window.",
+    },
+  ],
+  results: [
+    { min: 0, title: "Still thawing", text: "Plenty left to discover. The other windows of this calendar are a good place to start." },
+    { min: 6, title: "Breaking the ice", text: "You read most of the signals. Send the quiz to your team and compare." },
+    { min: 10, title: "Fluent in office", text: "Hardly anything gets past you." },
+    { min: 12, title: "The smartest in the room", text: "A perfect score. Come and prove it at the live final." },
+  ],
+  live: {
+    title: "The live final",
+    points: [
+      "About 45 minutes online, in English.",
+      "A few HR people play live, with new questions in the same spirit.",
+      "Everyone watching can answer along in the chat.",
+    ],
+  },
+};
 
 /* ───────── Break the Ice ───────── */
 
@@ -617,7 +736,6 @@ export const CV_LINE_CONTENT: Extract<AdventContent, { kind: "cv-line" }> = {
  * formatLabel "Map", duration "5 minutes", action "Open the map",
  * summary "What candidates in the US, Latin America and the UAE expect from an interview, and what to say to them.",
  * inside "A map of three regions. For each: three things candidates expect, from Anastasia's recruiting practice, and phrases for the interviewer from UnifyHub.",
- * forWhom "Founders, hiring managers and HR people who interview candidates from other countries.".
  * Пункты «expects» пересказаны из беседы Ксении и Анастасии 24 сентября 2026 (расшифровка в
  * Codex/2026-10-08/interview-playbook-anastasia/outputs/), Анастасия их не утверждала. По ОАЭ пунктов нет (status "soon").
  * Фразы «Say it like this» пишет UnifyHub; они для того, кто проводит интервью.
@@ -694,7 +812,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Podcast episode",
     summary: "Michelle Hartley on the beige end-of-year buffet, quiet people at the party and a check-in that gets honest answers.",
     inside: "A conversation on HR Unwritten and three ideas from Michelle to try with your team.",
-    forWhom: "HR teams planning the last call or the party of the year.",
     status: "ready",
     door: 9,
     // Выпуск монтируется на 14–16 минут (решение Ксении 30 ноября); точную длину поставить после монтажа.
@@ -749,7 +866,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Podcast episode",
     summary: "Neil Mullarkey, who founded the Comedy Store Players with Mike Myers, on listening, the quiet person on the call and the last ten minutes of the year.",
     inside: "A conversation on HR Unwritten about listening, the LASER model and bringing in the quiet person.",
-    forWhom: "Anyone who runs team meetings and wants people to build on each other's ideas.",
     status: "ready",
     door: 10,
     duration: null,
@@ -758,7 +874,8 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     link: "",
     content: {
       kind: "episode",
-      draft: "Draft. Neil hasn't seen this page yet. The topics are the questions from Ksenia's script; we'll check them against the recording.",
+      // 3 декабря 2026: убрано «Neil hasn't seen this page yet», потому что скриншоты окошка уходят Нилу.
+      draft: "Draft. For now the topics are Ksenia's questions; we'll check them against the edited episode.",
       audio: null,
       audioNote: "The episode is being edited. It will be here when the window opens.",
       // Вопросы из social/advent-invitations/neil-mullarkey-script.md (версия 26 ноября).
@@ -784,7 +901,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Podcast episode",
     summary: "A short Dungeons & Dragons game that Laura runs on air, and the same game for your own team.",
     inside: "A played episode of HR Unwritten and the adventure on one page.",
-    forWhom: "Teams who meet online and have never played anything together.",
     status: "soon",
     duration: null,
     action: "Open",
@@ -814,7 +930,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Video and tips",
     summary: "A one-minute video on how to congratulate a colleague, plus five tips for bringing your team together at the end of the year.",
     inside: "Stephanie on camera and five tips for bringing a team together, with two short exercises you can try on a call.",
-    forWhom: "Anyone planning a year-end call or party for a team spread across countries and languages.",
     status: "ready",
     door: 8,
     duration: null,
@@ -920,28 +1035,25 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
+    // С 7 декабря 2026 вместо окошка Марианны (она не участвует): тест по мотивам «Самый умный HR» от Giftery и живой финал.
+    // Финал Ксения ставит на предпоследний день календаря, поэтому дверца 11. Дату, время и ссылку вписать в event, когда будут.
     number: 5,
-    title: "Doing something good together",
-    author: "Marianna Hadjiandoniou",
-    brand: "PERHA Group",
-    guest: true,
-    format: "episode",
-    formatLabel: "Podcast episode",
-    summary: "How a team can end the year by giving, and what it does for the people who take part.",
-    inside: "A conversation on HR Unwritten and a simple plan for a team.",
-    forWhom: "HR people looking for a year-end tradition that includes everyone.",
-    status: "soon",
-    duration: null,
-    action: "Open",
-    paper: "stripe",
+    title: "The Closer Quiz",
+    author: null,
+    brand: "UnifyHub",
+    guest: false,
+    format: "game",
+    formatLabel: "Quiz and live final",
+    summary: "Twelve questions on office English, December at work and this calendar. Then a live final online.",
+    inside: "A 12-question quiz you can take now, a message to challenge your team and the details of the live final.",
+    status: "ready",
+    door: 11,
+    duration: "5 minutes",
+    action: "Take the quiz",
+    paper: "wine",
     link: "",
-    content: {
-      kind: "planned",
-      points: [
-        "A conversation with Marianna about bringing people together around a good cause, in a company and beyond it.",
-        "A simple plan for one thing your team can do together before the holidays.",
-      ],
-    },
+    event: { date: "", time: "", timezone: "", place: "", onlineUrl: "", registrationUrl: "" },
+    content: QUIZ_CONTENT,
   },
   {
     // Тема от Ксении 18 ноября 2026. Формат и пункты ниже предварительные, с Ванессой еще не согласованы.
@@ -954,7 +1066,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Cards",
     summary: "Five traits worth developing in 2027, from someone who teaches recruiters to use AI: why each one matters next year and one small thing to try over the break.",
     inside: "Five cards from Vanessa. Each one has a trait, why it matters in 2027 and one small thing to try over the break.",
-    forWhom: "HR and L&D teams who'd like to end the year with a few small, human habits.",
     // Открыто 25 ноября 2026 по команде Ксении; Ванессе обещали прислать страницу на проверку, дату окошка еще не назначили.
     status: "ready",
     door: 6,
@@ -1001,7 +1112,7 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
   {
     // Подарок Тимура (его сообщение Ксении в Telegram 24 ноября 2026: «подборку подкастов и newsletter для HR, за кем следить»),
     // черновик прислан Google Doc 26 ноября, 27 ноября он ответил «Супер, договор». Название и все тексты списка его, дословно.
-    // summary, inside и forWhom написаны нами: показать Тимуру. Дату окошка еще не назначили.
+    // summary и inside написаны нами: показать Тимуру. Дату окошка еще не назначили.
     number: 7,
     title: "HR & Talent Communities and Newsletters Worth Following in Europe",
     author: "Timur Novopashin",
@@ -1011,7 +1122,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Hand-picked list",
     summary: "A hand-picked list of the HR and talent communities and newsletters Timur follows and recommends, mostly in Europe.",
     inside: "Six newsletters and podcasts and fourteen communities, each with a line from Timur on why it's worth your time.",
-    forWhom: "HR and talent people who'd like peers to think out loud with.",
     status: "ready",
     door: 7,
     duration: null,
@@ -1061,7 +1171,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Game",
     summary: "Five conversations at work. Pick a reply and see how the other person hears it.",
     inside: "Five short situations in English, three possible replies in each, and a note on every reply.",
-    forWhom: "Anyone who writes and talks to colleagues in English and wants a better ear for tone.",
     status: "ready",
     door: 1,
     duration: "5–7 minutes",
@@ -1232,7 +1341,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Game",
     summary: "Crack the ice and find an end-of-year question for your team meeting.",
     inside: "31 questions about the year that is ending, each frozen in a block of ice. Break one, or send the whole list to yourself.",
-    forWhom: "Teams who want a warm start to their last meetings of the year.",
     status: "ready",
     door: 2,
     duration: "1 minute per question",
@@ -1254,7 +1362,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Team game",
     summary: "Everyone brings one line that isn't on their CV. Twenty minutes later the team knows who to ask for what.",
     inside: "A demo round to play right now, the steps for the host, a message to send your team and English phrases for the game.",
-    forWhom: "Team leads and HR people who run the last team call of the year.",
     status: "ready",
     door: 3,
     duration: "15–20 minutes",
@@ -1273,7 +1380,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Cards",
     summary: "Natural English phrases for thanking someone for something specific.",
     inside: "Six cards, each with a situation and a phrase you can copy into an email or chat.",
-    forWhom: "Anyone who wants to thank colleagues at the end of the year and say more than “Thanks a lot”.",
     status: "ready",
     door: 4,
     duration: "3 minutes",
@@ -1306,7 +1412,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     formatLabel: "Radio play",
     summary: "Our teachers read the Christmas party scene from Dickens's A Christmas Carol, with a fiddle, a fire and the old words explained.",
     inside: "The scene as a short radio play, a few lines from the text and the old words explained.",
-    forWhom: "Teams who'd like to listen to something together on the last call of the year.",
     status: "ready",
     door: 5,
     // Сцена около 1200 слов: при 150 словах в минуту и музыке около 8 минут. Уточнить после записи.
@@ -1365,50 +1470,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
   },
 ];
 
-/* ───────── Отложено: Вера Соломатина ───────── */
-
-/**
- * Окошко 6 с Верой Соломатиной (inDrive) убрано со страницы 18 ноября 2026: на ее место встала Ванесса Раат,
- * а Вере Ксения покажет календарь отдельно. Чтобы вернуть Веру, поставьте VERA_GUEST в ADVENT_GUESTS
- * и VERA_WINDOW в ADVENT_WINDOWS (и поменяйте номер окошка, если шестое занято).
- */
-export const VERA_GUEST: AdventGuest = {
-    // Не приглашена на 17 ноября 2026, см. комментарий у окошка 6.
-    window: 6,
-    name: "Vera Solomatina",
-    role: "SVP of People and Culture",
-    company: "inDrive",
-    about: "Leads People and Culture for more than 3,000 employees in 48 countries.",
-    photo: "/advent/guests/vera-solomatina.jpg",
-    linkedin: "https://www.linkedin.com/in/solomatina-vera/",
-  };
-
-export const VERA_WINDOW: AdventWindow = {
-    // Вера еще не приглашена (17 ноября 2026): окошко стоит как предложение Ксении. Перед публикацией нужно ее согласие.
-    number: 6,
-    title: "One company in 48 countries",
-    author: "Vera Solomatina",
-    brand: "inDrive",
-    guest: true,
-    format: "episode",
-    formatLabel: "Conversation",
-    summary: "What helps people feel part of the same team when they work in different countries and languages.",
-    inside: "A conversation with a People leader. We'll agree the format with our guest.",
-    forWhom: "HR in companies with teams spread across several countries.",
-    status: "soon",
-    duration: null,
-    action: "Open",
-    paper: "milk",
-    link: "",
-    content: {
-      kind: "planned",
-      points: [
-        "A conversation with Vera about keeping one culture across many countries.",
-        "A few questions an HR team can ask itself at the end of the year.",
-      ],
-    },
-  };
-
 /* ───────── Вспомогательное ───────── */
 
 /** Настоящая внешняя ссылка? Пустые и неполные значения считаем отсутствующей ссылкой. */
@@ -1433,9 +1494,27 @@ export function guestOf(w: AdventWindow): AdventGuest | undefined {
   return w.guest ? ADVENT_GUESTS.find((g) => g.window === w.number) : undefined;
 }
 
-/** Адрес конкретного окошка для ссылки «Share this window». */
+/** Якорь окошка на странице календаря: открывает его без перезагрузки. */
 export function windowHash(n: number): string {
   return `#window-${n}`;
+}
+
+/**
+ * Отдельный адрес окошка, им делятся в постах и чатах: у него свои заголовок, описание и картинка для превью
+ * в LinkedIn, Slack, Teams и Telegram. Человек, который по нему пришел, попадает в календарь с открытым окошком.
+ */
+export function windowPath(n: number): string {
+  return `/window/${n}/`;
+}
+
+/** Адрес сайта для ссылок в превью (og:image и т. п.). Задается переменной SITE_URL, иначе адрес на Replit. */
+export const SITE_URL = (process.env.SITE_URL || "https://closer-advent.replit.app").replace(/\/$/, "");
+
+/** Сообщение для команды: что это, сколько займет и ссылка. Вставляется в Slack, Teams или Telegram. */
+export function teamMessage(w: AdventWindow, url: string): string {
+  const by = windowBy(w);
+  const time = w.duration ? ` Takes ${w.duration.charAt(0).toLowerCase()}${w.duration.slice(1)}.` : "";
+  return `Found this for our last calls of the year.\n\n${w.title}${by ? ` (${by})` : ""}\n${w.summary}${time}\n\n${url}`;
 }
 
 /* ───────── Номера на дверцах ─────────

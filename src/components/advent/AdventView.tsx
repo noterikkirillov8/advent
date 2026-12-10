@@ -1,8 +1,9 @@
+import Image from "next/image";
 import { Wordmark } from "@/components/SiteHeader";
 import { Calendar } from "@/components/advent/Calendar";
 import { IconArrow, OutLink } from "@/components/advent/bits";
 import { Snowfall, TearOffCalendar } from "@/components/advent/Festive";
-import { ADVENT_CONFIG as CONFIG, ADVENT_GUESTS, ADVENT_WINDOWS, READY_WINDOWS, doorNumber, isLink, windowHash } from "@/lib/advent";
+import { ADVENT_CONFIG as CONFIG, ADVENT_GUESTS, ADVENT_WINDOWS, doorNumber, isLink, windowHash } from "@/lib/advent";
 
 /** Число словом для первых двенадцати, чтобы фраза в тексте читалась по-человечески. */
 function inWords(n: number): string {
@@ -35,25 +36,8 @@ function nameWithGoldO(name: string) {
   );
 }
 
-/** Строка фактов внизу первого экрана. Число окошек считается по готовым. */
-const FACTS: { icon: "cal" | "gift" | "door" | "user"; title: string; note: string }[] = [
-  { icon: "cal", title: CONFIG.season, note: "the end of the year" },
-  { icon: "gift", title: `${READY_WINDOWS.length} ${READY_WINDOWS.length === 1 ? "window" : "windows"}`, note: "open now" },
-  { icon: "door", title: "Any order", note: "open what you like" },
-  { icon: "user", title: "No sign-up", note: "open and play" },
-];
-
-function FactIcon({ kind }: { kind: (typeof FACTS)[number]["icon"] }) {
-  const paths = {
-    cal: <><rect x="5" y="7" width="22" height="20" rx="3" /><path d="M5 13h22M11 4v6M21 4v6" /></>,
-    gift: <><rect x="5" y="13" width="22" height="14" rx="2" /><path d="M3 9h26v4H3zM16 9v18M16 9c-2-5-8-5-7-1 1 2 5 1 7 1zM16 9c2-5 8-5 7-1-1 2-5 1-7 1z" /></>,
-    door: <><path d="M7 28V5h14v23M4 28h24M21 5l6 3v20" /><circle cx="17" cy="17" r="1.2" /></>,
-    user: <><circle cx="16" cy="11" r="5" /><path d="M6 27c1-6 5-8 10-8s9 2 10 8" /></>,
-  };
-  return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{paths[kind]}</svg>;
-}
-
-export default function AdventPage() {
+/** Вся страница календаря. openWindow: окошко, которое открыть сразу (страница /advent/window/N). */
+export function AdventView({ openWindow }: { openWindow?: number }) {
   const own = ADVENT_WINDOWS.filter((w) => !w.guest);
   const season = CONFIG.season.replace(/^(\w{3})\w*/, "$1");
 
@@ -78,8 +62,7 @@ export default function AdventPage() {
         {/* Первый экран как обложка презентации «Christmas Events»: еловые ветки и золотые шары на темно-зеленом, по ним идет снег.
             Справа от названия отрывной календарь с отсчетом дней до Нового года, внизу строка фактов. */}
         <section className="adv-hero" id="top">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="adv-hero-photo" src="/advent/deck/hero-fir.webp" alt="" width={2400} height={1345} fetchPriority="high" />
+          <Image className="adv-hero-photo" src="/advent/deck/hero-fir.webp" alt="" width={2400} height={1345} sizes="100vw" priority />
           <Snowfall count={70} />
           <div className="adv-wrap adv-hero-grid">
             <div className="adv-hero-text">
@@ -88,7 +71,7 @@ export default function AdventPage() {
                 <span className="adv-h1-name">{nameWithGoldO(CONFIG.name)}</span>
                 <span className="adv-h1-sub">{highlight(CONFIG.tagline, "advent calendar")}</span>
               </h1>
-              <p className="adv-lead">Twelve windows for December, with games, conversations and gifts that bring a team closer, from UnifyHub and the guests we invited.</p>
+              <p className="adv-lead">Games, conversations and gifts that bring a team closer.</p>
               <div className="adv-hero-actions">
                 <a className="adv-btn adv-btn-primary adv-btn-big" href="#calendar">
                   <span>Open the calendar</span>
@@ -98,22 +81,13 @@ export default function AdventPage() {
             </div>
             <TearOffCalendar />
           </div>
-          <ul className="adv-facts-row" aria-label="In short">
-            {FACTS.map((f) => (
-              <li key={f.title}>
-                <FactIcon kind={f.icon} />
-                <p><b>{f.title}</b><span>{f.note}</span></p>
-              </li>
-            ))}
-          </ul>
         </section>
 
         {/* Календарь: сверху лежит еловая ветка с ягодами, по светлому полю идет серебристый снег */}
         <section className="adv-field" id="calendar" aria-labelledby="calendar-title">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="adv-fir" src="/advent/deck/garland-fir.webp" alt="" width={1600} height={896} loading="lazy" />
+          <Image className="adv-fir" src="/advent/deck/garland-fir.webp" alt="" width={1600} height={896} sizes="(max-width: 900px) 120vw, 860px" />
           <Snowfall color="#9fb2c9" count={44} />
-          <Calendar />
+          <Calendar openWindow={openWindow} />
         </section>
 
         {/* Гости: марки с фотографиями */}
@@ -121,7 +95,7 @@ export default function AdventPage() {
           <div className="adv-wrap">
             <div className="adv-section-head">
               <h2 className="adv-h2" id="guests-title">Who we&apos;re <mark className="adv-hl">making it with</mark></h2>
-              <p>{inWords(ADVENT_GUESTS.length)} windows come from guests. Each of them has their own way of bringing people closer: improv, a card game, a 20-minute adventure. UnifyHub is making the other {inWords(own.length).toLowerCase()}. The guests&apos; topics are provisional for now. When a piece is ready, its window opens.</p>
+              <p>{inWords(ADVENT_GUESTS.length)} windows come from guests, UnifyHub makes the other {inWords(own.length).toLowerCase()}. The guests&apos; topics are provisional for now.</p>
             </div>
             <ul className="adv-experts">
               {ADVENT_GUESTS.map((g) => {
@@ -131,8 +105,7 @@ export default function AdventPage() {
                   <li key={g.window} className="adv-expert">
                     <a className="adv-expert-stamp" href={windowHash(g.window)} aria-label={door ? `Open window ${door}, ${g.name}` : `${g.name}, coming soon`}>
                       <span className="adv-stampframe">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={g.photo} alt="" width={480} height={480} loading="lazy" />
+                        <Image src={g.photo} alt="" width={480} height={480} sizes="(max-width: 700px) 70vw, 280px" />
                         <span className="adv-stamp-cap" aria-hidden="true">
                           <span>{door ? `Window ${door}` : "Coming soon"}</span>
                           <span>{season}</span>
@@ -163,8 +136,6 @@ export default function AdventPage() {
                 </a>
                 <h3 className="adv-expert-name">UnifyHub</h3>
                 <p className="adv-expert-company">Corporate language training</p>
-                <p className="adv-expert-role">Games and materials on English for work</p>
-                <p className="adv-expert-about">Five windows about what people say to each other at the end of the year: a question, a thank-you, a polite no.</p>
                 <p className="adv-expert-links">
                   <a className="adv-link" href="#calendar">Open now</a>
                 </p>
@@ -181,14 +152,14 @@ export default function AdventPage() {
               <p>In December, HR teams wrap up the year for the whole company: results, plans, parties. And somewhere in there, they bring everyone together one last time. In international companies, many people get through that last call or party in their second language.</p>
               <p>That&apos;s what this calendar is about: making a team a little closer before the year ends. I invited people who do it for a living, each in their own way: an improviser, a psychologist of laughter, a game master, and HR leaders who look after teams in many countries. Several of them are joining me on HR Unwritten, so you can hear how it works before you try it with your own team.</p>
               <p>We made five of the windows at UnifyHub. We teach teams languages through work situations, so ours are about English in meetings, in emails and at networking events.</p>
-              <p>You can open the calendar over a coffee, in any order, without signing up or keeping to a schedule. For our clients, this is our end-of-year gift. And if we haven&apos;t met yet, I&apos;d be glad to get to know you.</p>
+              <p>For our clients, this is our end-of-year gift. And if we haven&apos;t met yet, I&apos;d be glad to get to know you.</p>
               <p className="adv-sign">{CONFIG.organizer.name}</p>
 
               <dl className="adv-about-facts">
                 <div>
                   <dt>UnifyHub</dt>
                   <dd>
-                    Corporate language training. We help people communicate and work in international teams, through real work situations, practice and conversation.
+                    Corporate language training.
                     <OutLink className="adv-link" href={CONFIG.unifyhubUrl}>UnifyHub website</OutLink>
                   </dd>
                 </div>
@@ -207,7 +178,6 @@ export default function AdventPage() {
             <div className="adv-wrap adv-follow-grid">
               <div>
                 <h2 className="adv-h2">More on <mark className="adv-hl">LinkedIn</mark></h2>
-                <p>That&apos;s where Ksenia shares ideas for international teams, conversations with HR leaders and materials on English for work.</p>
               </div>
               <div className="adv-follow-actions">
                 <OutLink className="adv-btn adv-btn-milk adv-btn-big" href={CONFIG.linkedinFollowUrl}>Follow Ksenia on LinkedIn</OutLink>

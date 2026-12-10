@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { guestOf, isLink, type AdventContent, type AdventWindow } from "@/lib/advent";
+import { guestOf, isLink, windowPath, type AdventContent, type AdventWindow } from "@/lib/advent";
 import { CopyButton, IconOut, IconSpin } from "./bits";
 import { CvLineGame } from "./CvLineGame";
 import { DialogueGame } from "./DialogueGame";
@@ -9,6 +9,7 @@ import { Episode } from "./Episode";
 import { FollowList } from "./FollowList";
 import { IceBreaker } from "./IceBreaker";
 import { InterviewMap } from "./InterviewMap";
+import { Quiz } from "./Quiz";
 import { RadioPlay } from "./RadioPlay";
 import { TeamKit } from "./TeamKit";
 import { TraitCards } from "./TraitCards";
@@ -48,6 +49,19 @@ export function WindowContent({ window: w }: { window: AdventWindow }) {
       return <Episode content={c} guest={guestOf(w)} />;
     case "radio-play":
       return <RadioPlay content={c} />;
+    case "quiz":
+      return (
+        <>
+          <Quiz content={c} link={windowPath(w.number)} />
+          <section className="adv-quiz-live" aria-labelledby="adv-quiz-live-title">
+            <h3 className="adv-h3" id="adv-quiz-live-title">{c.live.title}</h3>
+            <ul className="adv-list">
+              {c.live.points.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+            {w.event && <EventDetails window={w} />}
+          </section>
+        </>
+      );
   }
 }
 
