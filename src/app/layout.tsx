@@ -10,7 +10,7 @@ const sans = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "5
 const display = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"], style: ["italic"], variable: "--a-font-display", display: "swap" });
 
 const title = "Closer: the end-of-year advent calendar for teams · UnifyHub";
-const description = "Ten windows from 14 to 25 December, with games, conversations and gifts that bring a team closer, from UnifyHub and the guests we invited. Anything that's ready can be opened straight away.";
+const description = "Ten short windows for HR and team leads: games for your last team call, podcasts with Neil Mullarkey, Laughology and People Sorted, and two gifts for January. Free, no sign-up.";
 
 // metadataBase нужен для превью ссылок: og:image должен быть полным адресом. Адрес сайта задается SITE_URL (см. SITE_URL в lib/advent.ts).
 export const metadata: Metadata = {

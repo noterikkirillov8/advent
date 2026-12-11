@@ -220,26 +220,11 @@ export type AdventContent =
       results: { min: number; title: string; text: string }[];
       live: { title: string; points: string[] };
     }
-  /**
-   * Подарок от UnifyHub: бесплатное участие в клубе English for HR для новых участников и плейбук English for HR.
-   * Факты о клубе взяты из канала t.me/Unifyhub_English_for_HR, модули плейбука дословно из его оглавления.
-   */
+  /** Окно 9, два подарка рядом (ТЗ команды от 11 декабря 2026, экран 2a). icon: book для плейбука, chat для клуба. */
   | {
       kind: "gift";
-      draft?: string;
-      intro: string[];
-      community: {
-        title: string;
-        offer: string;
-        about: string;
-        what: string[];
-        format: { label: string; value: string }[];
-        topics: string[];
-        joinUrl: string;
-        joinLabel: string;
-        note: string;
-      };
-      guide: { title: string; kicker: string; lead: string; modules: { title: string; text: string; isNew?: boolean }[]; url: string; label: string; note: string };
+      lead: string;
+      gifts: { kicker: string; title: string; text: string; cta: string; url: string; icon: "book" | "chat"; download?: boolean }[];
     }
   | { kind: "planned"; points: string[]; note?: string };
 
@@ -262,7 +247,12 @@ export type AdventEvent = {
 };
 
 export type AdventWindow = {
+  /** Номер окна. С 11 декабря 2026 совпадает с номером на двери и днем по порядку (1–10): так требует ТЗ команды, адрес #window-N = дверь N. */
   number: number;
+  /** Строка «что ты получишь» на карточке окна, в карточке «окно дня» и в превью. Тексты из ТЗ команды от 11 декабря 2026. */
+  pitch?: string;
+  /** Подпись в шапке карточки для окон UnifyHub (у гостей берется имя и компания гостя). */
+  host?: { name: string; org: string };
   title: string;
   /** Человек, который готовит окошко, латиницей. null, если автор только бренд. */
   author: string | null;
@@ -305,8 +295,12 @@ export const FORMAT_FILTERS: { key: "all" | "ready" | AdventFormat; label: strin
 
 /** Гость календаря. Имя, роль и компания взяты из его профиля LinkedIn (17 ноября 2026). */
 export type AdventGuest = {
-  /** Номер окошка гостя. */
+  /** Номер окна гостя (= номер двери). */
   window: number;
+  /** Блок гостей (ТЗ команды от 11 декабря 2026): что гость сделал для Closer, одна деталь о нем и подпись главной ссылки. */
+  contribution?: string;
+  detail?: string;
+  cta?: string;
   name: string;
   /** Роль, коротко. */
   role: string;
@@ -335,26 +329,11 @@ export type AdventGuest = {
 
 export const ADVENT_GUESTS: AdventGuest[] = [
   {
-    window: 1,
-    name: "Michelle Hartley",
-    role: "Founder, speaker and coach",
-    company: "People Sorted",
-    // Био по ее Speaker Profile (прислала 17 ноября 2026), фото Rosie Parsons Photography, ссылки из ее письма.
-    about: "20+ years in HR, from financial services to hospitality and even manufacturing. Speaks about her lived experience with burnout and her 'micro' concepts in inclusion and self care.",
-    // Два абзаца из раздела About Michelle ее Speaker Profile, слово в слово (цены и телефон из PDF на сайт не идут).
-    bio: "Michelle brings with her a 20+ year career in HR spanning a wide range of industries from private medical, financial services, engineering, hospitality and even manufacturing!\n\nMichelle regularly speaks about her lived experience with burnout, mental health, women in the workplace and is a passionate advocate for her 'micro' concepts in both inclusion and self care.",
-    photo: "/advent/guests/michelle-hartley.jpg",
-    linkedin: "https://www.linkedin.com/in/michellehartleyfinderofawesome/",
-    website: "https://peoplesorted.co.uk/",
-    portraitDoor: true,
-    links: [
-      { label: "Glow Up with me", url: "https://mailchi.mp/peoplesorted/glow-me-tf-up" },
-      { label: "People Sorted", url: "https://peoplesorted.co.uk/" },
-    ],
-  },
-  {
-    window: 2,
+    window: 3,
     name: "Neil Mullarkey",
+    contribution: "What improv can teach us about listening and making room for quieter voices on a team call.",
+    detail: "Founded the Comedy Store Players with Mike Myers.",
+    cta: "Listen to Neil's episode",
     // Роль по его биографии из письма 25 ноября 2026; ссылки для слушателей он просил вести на neilmullarkey.com.
     role: "Keynote speaker and C-suite adviser",
     company: "neilmullarkey.com",
@@ -373,18 +352,11 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     ],
   },
   {
-    window: 3,
-    name: "Laura Khalil",
-    role: "Facilitator and leadership coach",
-    company: "Once Upon a Roll",
-    about: "Plays Dungeons & Dragons with teams, so they can practise trust, feedback and tough calls inside a game.",
-    photo: "/advent/guests/laura-khalil.jpg",
-    linkedin: "https://www.linkedin.com/in/laurakhalil/",
-    portraitDoor: true,
-  },
-  {
     window: 4,
     name: "Stephanie Davies",
+    contribution: "How to laugh together at the end of the year without leaving anyone out.",
+    detail: "Stand-up comedian with a master's in the psychology of humour.",
+    cta: "Watch Stephanie's video",
     role: "CEO and Head of Happiness",
     company: "Laughology",
     // Био, фото и ссылки она еще не присылала (30 ноября 2026): факты из ее LinkedIn, фото оттуда же, ссылка на сайт Laughology наша.
@@ -400,8 +372,11 @@ export const ADVENT_GUESTS: AdventGuest[] = [
   // Марианна Хаджиандониу в календаре не участвует (Ксения, 7 декабря 2026). Ее карточка и окошко сохранены ниже: MARIANNA_GUEST, MARIANNA_WINDOW.
   {
     // С 18 ноября 2026 вместо Веры Соломатиной (Ксения покажет календарь Вере отдельно). Роль и факты из ее профиля LinkedIn.
-    window: 6,
+    window: 1,
     name: "Vanessa Raath",
+    contribution: "Five human traits worth developing in 2027, as cards with one small step each.",
+    detail: "Runs AI Fluency Workshops for recruiters, from South Africa.",
+    cta: "Open Vanessa's cards",
     // Роль как в подписи ее письма от 25 ноября 2026: «Founder, The Talent Hunter».
     role: "Founder",
     company: "The Talent Hunter",
@@ -422,8 +397,62 @@ export const ADVENT_GUESTS: AdventGuest[] = [
     bio: "Vanessa Raath is the founder of The Talent Hunter, a trainer and keynote speaker who helps teams become AI fluent without losing the human side of their work. She has trained 8,000+ recruiters in 100+ countries and has spoken on five continents. She started out as a teacher and a scuba diving instructor before moving into recruitment, later heading up talent acquisition, and is now back home on the Garden Route in South Africa. Her belief is simple: AI handles the tasks, humans handle the trust. #upyourhuman(e)",
   },
   {
+    window: 5,
+    name: "Michelle Hartley",
+    contribution: "How to end the year without forced fun, in a 15-minute conversation.",
+    detail: "20+ years in HR, from financial services to hospitality.",
+    cta: "Listen to Michelle's episode",
+    role: "Founder, speaker and coach",
+    company: "People Sorted",
+    // Био по ее Speaker Profile (прислала 17 ноября 2026), фото Rosie Parsons Photography, ссылки из ее письма.
+    about: "20+ years in HR, from financial services to hospitality and even manufacturing. Speaks about her lived experience with burnout and her 'micro' concepts in inclusion and self care.",
+    // Два абзаца из раздела About Michelle ее Speaker Profile, слово в слово (цены и телефон из PDF на сайт не идут).
+    bio: "Michelle brings with her a 20+ year career in HR spanning a wide range of industries from private medical, financial services, engineering, hospitality and even manufacturing!\n\nMichelle regularly speaks about her lived experience with burnout, mental health, women in the workplace and is a passionate advocate for her 'micro' concepts in both inclusion and self care.",
+    photo: "/advent/guests/michelle-hartley.jpg",
+    linkedin: "https://www.linkedin.com/in/michellehartleyfinderofawesome/",
+    website: "https://peoplesorted.co.uk/",
+    portraitDoor: true,
+    links: [
+      { label: "Glow Up with me", url: "https://mailchi.mp/peoplesorted/glow-me-tf-up" },
+      { label: "People Sorted", url: "https://peoplesorted.co.uk/" },
+    ],
+  },
+  {
+    window: 6,
+    name: "Laura Khalil",
+    contribution: "A 20-minute adventure for your last team call, and how to run your own.",
+    detail: "Plays Dungeons & Dragons with teams to practise trust and feedback.",
+    role: "Facilitator and leadership coach",
+    company: "Once Upon a Roll",
+    about: "Plays Dungeons & Dragons with teams, so they can practise trust, feedback and tough calls inside a game.",
+    photo: "/advent/guests/laura-khalil.jpg",
+    linkedin: "https://www.linkedin.com/in/laurakhalil/",
+    portraitDoor: true,
+  },
+  {
+    // Вернулась 18 ноября 2026 с идеей Interview Map, 19 ноября предложила игру «The Line Missing From My CV» (ее сообщения Ксении).
+    // Роль из профиля LinkedIn. В «about»: стаж из совместного плейбука, о компании ее словами из сообщения 19 ноября
+    // («we hire IT & Digital teams for founders going global»).
     window: 7,
+    name: "Anastasia Morozova",
+    contribution: "A team game about the one line that is missing from your CV.",
+    detail: "15+ years in HR, recruits tech and digital teams.",
+    cta: "Play Anastasia's game",
+    role: "Founder, recruitment partner for tech companies and startups",
+    company: "Cool HR",
+    about: "15+ years in HR. Cool HR hires IT and digital teams for founders going global.",
+    photo: "/advent/guests/anastasia-morozova.jpg",
+    linkedin: "https://www.linkedin.com/in/anastasia-morozova-hr/",
+    // С 30 ноября 2026 дверца как у остальных гостей (Ксения не узнала окошко среди наших). Логотип со страницы Cool HR в LinkedIn (200x200).
+    portraitDoor: true,
+    companyLogo: { src: "/advent/guests/cool-hr-logo.jpg" },
+  },
+  {
+    window: 8,
     name: "Timur Novopashin",
+    contribution: "HR and talent communities and newsletters worth following in Europe.",
+    detail: "Founded a peer community of HR people in 50 countries.",
+    cta: "Open Timur's list",
     role: "Founder",
     company: "International HR Club",
     // «curates» вместо прежнего «hosts»: так он сам пишет в подборке от 26 ноября 2026.
@@ -440,21 +469,6 @@ export const ADVENT_GUESTS: AdventGuest[] = [
       { label: "Inside Talent & Hiring", url: "https://timurnovopashin.com/inside-talent-and-hiring" },
     ],
     bio: "Timur Novopashin is the founder of the International HR Club, a peer-to-peer community for HR and talent professionals working globally, uniting colleagues across 50 countries.\n\nI also curate Inside Talent & Hiring, a media project for keeping up with what's happening in talent acquisition: hiring, talent processes, HR Tech and labour markets across borders.",
-  },
-  {
-    // Вернулась 18 ноября 2026 с идеей Interview Map, 19 ноября предложила игру «The Line Missing From My CV» (ее сообщения Ксении).
-    // Роль из профиля LinkedIn. В «about»: стаж из совместного плейбука, о компании ее словами из сообщения 19 ноября
-    // («we hire IT & Digital teams for founders going global»).
-    window: 10,
-    name: "Anastasia Morozova",
-    role: "Founder, recruitment partner for tech companies and startups",
-    company: "Cool HR",
-    about: "15+ years in HR. Cool HR hires IT and digital teams for founders going global.",
-    photo: "/advent/guests/anastasia-morozova.jpg",
-    linkedin: "https://www.linkedin.com/in/anastasia-morozova-hr/",
-    // С 30 ноября 2026 дверца как у остальных гостей (Ксения не узнала окошко среди наших). Логотип со страницы Cool HR в LinkedIn (200x200).
-    portraitDoor: true,
-    companyLogo: { src: "/advent/guests/cool-hr-logo.jpg" },
   },
 ];
 
@@ -829,64 +843,89 @@ export const INTERVIEW_MAP_CONTENT: Extract<AdventContent, { kind: "interview-ma
 
 export const ADVENT_WINDOWS: AdventWindow[] = [
   {
+    // Тема от Ксении 18 ноября 2026. Формат и пункты ниже предварительные, с Ванессой еще не согласованы.
     number: 1,
-    // Название сменили 2 декабря 2026: карточек Cards Against HR в записи нет. Тема из ее слов про forced fun (04:54 по расшифровке).
-    title: "Ending the year without forced fun",
-    author: "Michelle Hartley",
-    brand: "People Sorted",
+    title: "5 Human Traits Worth Developing in 2027",
+    pitch: "Five traits for next year, each with one small step to try over the break.",
+    author: "Vanessa Raath",
+    brand: "The Talent Hunter",
     guest: true,
-    format: "episode",
-    formatLabel: "Podcast episode",
-    summary: "Michelle Hartley on the beige end-of-year buffet, quiet people at the party and a check-in that gets honest answers.",
-    inside: "A conversation on HR Unwritten and three ideas from Michelle to try with your team.",
-    forWhom: "HR teams planning the last call or the party of the year.",
+    format: "material",
+    formatLabel: "Cards",
+    summary: "Five traits worth developing in 2027, from someone who teaches recruiters to use AI: why each one matters next year and one small thing to try over the break.",
+    inside: "Five cards from Vanessa. Each one has a trait, why it matters in 2027 and one small thing to try over the break.",
+    forWhom: "HR and L&D teams who'd like to end the year with a few small, human habits.",
+    // Открыто 25 ноября 2026 по команде Ксении; Ванессе обещали прислать страницу на проверку, дату окошка еще не назначили.
     status: "ready",
-    door: 5,
-    // Выпуск монтируется на 14–16 минут (решение Ксении 30 ноября); точную длину поставить после монтажа.
-    duration: "About 15 minutes",
-    action: "Open",
+    // 10 декабря 2026: Ванесса открывает календарь 14 декабря (решение Ксении), Break the Ice идет вторым.
+    door: 1,
+    duration: null,
+    action: "Open the cards",
     paper: "milk",
     link: "",
     content: {
-      kind: "episode",
-      draft: "Draft. Michelle hasn't seen this page yet. Her words are from the recording transcript and still need checking against the audio.",
-      audio: null,
-      audioNote: "The episode is being edited. It will be here when the window opens.",
-      // Темы по порядку сборки выпуска (michelle-hartley-montage-tz.md).
-      topics: [
-        "What taking HR from beige to brilliant looks like in practice.",
-        "The beige end-of-year buffet, and why an earlier finish might make people happier.",
-        "Why a check-in with squirrel pictures gets more honest answers than “How are you?”",
-        "HR Geek Squad, the community Michelle started when she missed having a team.",
-        "Quiet people at the party, and what an empty battery has to do with it.",
-        "Small things that bring energy back after burnout.",
-        "Showing your personality when you work in a second language.",
-      ],
-      ideasTitle: "Three things to try from Michelle",
-      // Пересказ ее ответов (05:57, 11:37, 18:16 по расшифровке); quote дословно из расшифровки, сверить на слух.
-      ideas: [
+      kind: "trait-cards",
+      cards: [
         {
-          title: "Swap “How are you?” for a picture scale",
-          text: "Every Friday Michelle posts nine pictures of random things, squirrels one week and gothic animals the next, and people say which one they are today. Saying you're the tired squirrel is easier than saying you're tired.",
-          quote: "I'm the squirrel up there who just looks really tired.",
+          title: "Show Up As Yourself",
+          pull: "the message knows me about as well as a bar of soap does",
+          why: "I am often headhunted by what I'm fairly sure is a bot, with no trace of an actual person anywhere online (not a photo, not a post, no presence on any social platform, nothing), and the message knows me about as well as a bar of soap does. I would so much rather have had a phone call from a human! AI can now write the message, the profile and even the voice, which is exactly why real photos, in-person events and proper conversations are making such a comeback, because people are tired of AI slop and can spot it a mile off.",
+          tryThis: "Pick one person you would normally message over the break and pick up the phone instead (or go and see them in person if you're in the same town), then notice how different the conversation feels.",
         },
         {
-          title: "Let the quiet ones recharge",
-          text: "Introverts spend their energy with people instead of getting it from them. If someone sits and watches at the party, their battery may simply be low. Plan more than one kind of activity, so there's a table for a quiet chat as well as the karaoke.",
-          quote: "It doesn't mean that they're having a bad time.",
+          title: "Judgement",
+          pull: "AI amplifies our habits, the good ones and the bad ones",
+          why: "AI amplifies our habits, the good ones and the bad ones, and it takes away the 'no time' excuse, which puts a very bright spotlight on weak habits. The question for next year is what you hand to AI and what you keep for yourself. In around nine out of ten of the pre-training questionnaires I send out, people tell me they paste three to five CVs and a job description into free ChatGPT and ask which candidate is best, and for crying in a bucket, that is handing over the very thing you were hired to do, with data that isn't even yours!",
+          tryThis: "Write down everything you do in a normal week, circle three tasks to hand to AI and three to keep for yourself, then ask honestly whether the balance feels right. Be prudent with what you paste in, and check which version of the tool you're using before you start.",
         },
         {
-          title: "Ten things in ten minutes",
-          text: "On the last call, ask everyone to write down ten random things: a pillow, a fork, a cup, milk, a shoe. Only then say the rule. The winner is whoever brings all ten to the camera and sits back down within ten minutes.",
-          quote: "It was the funniest game I think I've ever played.",
+          title: "Passionate Curiosity",
+          pull: "learning AI is an ultramarathon, not a sprint",
+          why: "I'm not a tech person and I'm not an expert (a 'subject matter enthusiast' is as far as I'll go), because what an expert knew this morning can change before lunch. I once found out the night before a 5am training for Australia that ChatGPT had changed how skills are built, so I told the group exactly that and we learned it live together. Curiosity is what keeps me going, and I reckon learning AI is an ultramarathon, not a sprint, so switching off for a while is allowed too (I came back from three weeks of digital detoxing in Namibia in September with my interest properly renewed!).",
+          tryThis: "Pick one repeatable task you are sick of doing and build a skill around it in the AI tool you already use (pick your weapon, ChatGPT or Claude, and pay for it). Build for a problem you actually have, not an idea.",
+        },
+        {
+          title: "Storytelling",
+          pull: "it can't tell the story only you lived",
+          why: "AI can write a polished summary of almost anything, but it can't tell the story only you lived. I logged into a client meeting in Australia once and found five note takers and only two humans, and I still tell that story because it says more about this moment than any statistic I could throw at you. Only you have lived your experiences, using them as your point of reference as you journey through life, so take those moments and turn them into stories to share with others. Storytelling leads to infinite authenticity, which is going to be key in 2027.",
+          tryThis: "At your last team meeting of the year, ask everyone to share one real story from their year, with no slides and no AI, and see who surprises you.",
+        },
+        {
+          title: "Courageous Conversations",
+          pull: "nobody is actually talking to anybody",
+          why: "Candidates' bots apply, recruiters' bots screen, and then the bots interview each other, so nobody is actually talking to anybody (I call it the doom loop). The way out is to decide where a human goes back in. AI has also taken away the 'no time' excuse, which makes the conversation you've been avoiding a lot harder to hide from. With AI doing more of our manual, repetitive tasks in recruitment, I hope we are better positioned to spend more time having conversations with other humans, courageous or not, and that is better for humanity.",
+          tryThis: "Have the one conversation you have been putting off, in person or on camera, and open with a question instead of a verdict.",
         },
       ],
     },
   },
   {
     number: 2,
+    title: "Break the Ice",
+    pitch: "31 end-of-year questions, each frozen in a block of ice. Break one to open your next team meeting.",
+    host: { name: "UnifyHub", org: "Our team" },
+    author: null,
+    brand: "UnifyHub",
+    guest: false,
+    format: "game",
+    formatLabel: "Game",
+    summary: "Crack the ice and find an end-of-year question for your team meeting.",
+    inside: "31 questions about the year that is ending, each frozen in a block of ice. Break one, or send the whole list to yourself.",
+    forWhom: "Teams who want a warm start to their last meetings of the year.",
+    status: "ready",
+    // С 10 декабря 2026 второй день, 15 декабря: первый день отдан Ванессе.
+    door: 2,
+    duration: "1 min per question",
+    action: "Play a question",
+    paper: "moss",
+    link: "",
+    content: ICE_BREAKER_CONTENT,
+  },
+  {
+    number: 3,
     // Название пока наше: расшифровки записи 26 ноября у нас нет. Сменить после монтажа, если выпуск о другом.
     title: "What improv can teach a team",
+    pitch: "Listening, making room for quieter voices, and the year's final ten minutes on a team call.",
     author: "Neil Mullarkey",
     brand: null,
     guest: true,
@@ -898,7 +937,7 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     status: "ready",
     door: 3,
     duration: null,
-    action: "Open",
+    action: "Listen to the episode",
     paper: "wine",
     link: "",
     content: {
@@ -921,33 +960,9 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
-    number: 3,
-    title: "A 20-minute adventure for your last team call",
-    author: "Laura Khalil",
-    brand: "Once Upon a Roll",
-    guest: true,
-    format: "episode",
-    formatLabel: "Podcast episode",
-    summary: "A short Dungeons & Dragons game that Laura runs on air, and the same game for your own team.",
-    inside: "A played episode of HR Unwritten and the adventure on one page.",
-    forWhom: "Teams who meet online and have never played anything together.",
-    status: "soon",
-    door: 6,
-    duration: null,
-    action: "Open",
-    paper: "kraft",
-    link: "",
-    content: {
-      kind: "planned",
-      points: [
-        "An episode where Laura is the game master and we play a short adventure on air.",
-        "The same adventure on one page, so you can run it on your last team call of the year. No experience needed.",
-      ],
-    },
-  },
-  {
     number: 4,
     title: "Laughing together, without leaving anyone out",
+    pitch: "A one-minute video on congratulating a colleague, plus five tips for end-of-year bonding.",
     author: "Stephanie Davies",
     brand: "Laughology",
     guest: true,
@@ -965,7 +980,7 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     status: "ready",
     door: 4,
     duration: null,
-    action: "Open the tips",
+    action: "Watch and read",
     paper: "moss",
     link: "",
     content: {
@@ -1067,66 +1082,117 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
-    // Тема от Ксении 18 ноября 2026. Формат и пункты ниже предварительные, с Ванессой еще не согласованы.
-    number: 6,
-    title: "5 Human Traits Worth Developing in 2027",
-    author: "Vanessa Raath",
-    brand: "The Talent Hunter",
+    number: 5,
+    // Название сменили 2 декабря 2026: карточек Cards Against HR в записи нет. Тема из ее слов про forced fun (04:54 по расшифровке).
+    title: "Ending the year without forced fun",
+    pitch: "Better ideas than the bland party buffet, room for quiet people, and honest check-ins.",
+    author: "Michelle Hartley",
+    brand: "People Sorted",
     guest: true,
-    format: "material",
-    formatLabel: "Cards",
-    summary: "Five traits worth developing in 2027, from someone who teaches recruiters to use AI: why each one matters next year and one small thing to try over the break.",
-    inside: "Five cards from Vanessa. Each one has a trait, why it matters in 2027 and one small thing to try over the break.",
-    forWhom: "HR and L&D teams who'd like to end the year with a few small, human habits.",
-    // Открыто 25 ноября 2026 по команде Ксении; Ванессе обещали прислать страницу на проверку, дату окошка еще не назначили.
+    format: "episode",
+    formatLabel: "Podcast",
+    summary: "Michelle Hartley on the beige end-of-year buffet, quiet people at the party and a check-in that gets honest answers.",
+    inside: "A conversation on HR Unwritten and three ideas from Michelle to try with your team.",
+    forWhom: "HR teams planning the last call or the party of the year.",
     status: "ready",
-    door: 2,
-    duration: null,
-    action: "Open the cards",
+    door: 5,
+    // Выпуск монтируется на 14–16 минут (решение Ксении 30 ноября); точную длину поставить после монтажа.
+    duration: "about 15 min",
+    action: "Listen to the episode",
     paper: "milk",
     link: "",
     content: {
-      kind: "trait-cards",
-      cards: [
+      kind: "episode",
+      draft: "Draft. Michelle hasn't seen this page yet. Her words are from the recording transcript and still need checking against the audio.",
+      audio: null,
+      audioNote: "The episode is being edited. It will be here when the window opens.",
+      // Темы по порядку сборки выпуска (michelle-hartley-montage-tz.md).
+      topics: [
+        "What taking HR from beige to brilliant looks like in practice.",
+        "The beige end-of-year buffet, and why an earlier finish might make people happier.",
+        "Why a check-in with squirrel pictures gets more honest answers than “How are you?”",
+        "HR Geek Squad, the community Michelle started when she missed having a team.",
+        "Quiet people at the party, and what an empty battery has to do with it.",
+        "Small things that bring energy back after burnout.",
+        "Showing your personality when you work in a second language.",
+      ],
+      ideasTitle: "Three things to try from Michelle",
+      // Пересказ ее ответов (05:57, 11:37, 18:16 по расшифровке); quote дословно из расшифровки, сверить на слух.
+      ideas: [
         {
-          title: "Show Up As Yourself",
-          pull: "the message knows me about as well as a bar of soap does",
-          why: "I am often headhunted by what I'm fairly sure is a bot, with no trace of an actual person anywhere online (not a photo, not a post, no presence on any social platform, nothing), and the message knows me about as well as a bar of soap does. I would so much rather have had a phone call from a human! AI can now write the message, the profile and even the voice, which is exactly why real photos, in-person events and proper conversations are making such a comeback, because people are tired of AI slop and can spot it a mile off.",
-          tryThis: "Pick one person you would normally message over the break and pick up the phone instead (or go and see them in person if you're in the same town), then notice how different the conversation feels.",
+          title: "Swap “How are you?” for a picture scale",
+          text: "Every Friday Michelle posts nine pictures of random things, squirrels one week and gothic animals the next, and people say which one they are today. Saying you're the tired squirrel is easier than saying you're tired.",
+          quote: "I'm the squirrel up there who just looks really tired.",
         },
         {
-          title: "Judgement",
-          pull: "AI amplifies our habits, the good ones and the bad ones",
-          why: "AI amplifies our habits, the good ones and the bad ones, and it takes away the 'no time' excuse, which puts a very bright spotlight on weak habits. The question for next year is what you hand to AI and what you keep for yourself. In around nine out of ten of the pre-training questionnaires I send out, people tell me they paste three to five CVs and a job description into free ChatGPT and ask which candidate is best, and for crying in a bucket, that is handing over the very thing you were hired to do, with data that isn't even yours!",
-          tryThis: "Write down everything you do in a normal week, circle three tasks to hand to AI and three to keep for yourself, then ask honestly whether the balance feels right. Be prudent with what you paste in, and check which version of the tool you're using before you start.",
+          title: "Let the quiet ones recharge",
+          text: "Introverts spend their energy with people instead of getting it from them. If someone sits and watches at the party, their battery may simply be low. Plan more than one kind of activity, so there's a table for a quiet chat as well as the karaoke.",
+          quote: "It doesn't mean that they're having a bad time.",
         },
         {
-          title: "Passionate Curiosity",
-          pull: "learning AI is an ultramarathon, not a sprint",
-          why: "I'm not a tech person and I'm not an expert (a 'subject matter enthusiast' is as far as I'll go), because what an expert knew this morning can change before lunch. I once found out the night before a 5am training for Australia that ChatGPT had changed how skills are built, so I told the group exactly that and we learned it live together. Curiosity is what keeps me going, and I reckon learning AI is an ultramarathon, not a sprint, so switching off for a while is allowed too (I came back from three weeks of digital detoxing in Namibia in September with my interest properly renewed!).",
-          tryThis: "Pick one repeatable task you are sick of doing and build a skill around it in the AI tool you already use (pick your weapon, ChatGPT or Claude, and pay for it). Build for a problem you actually have, not an idea.",
-        },
-        {
-          title: "Storytelling",
-          pull: "it can't tell the story only you lived",
-          why: "AI can write a polished summary of almost anything, but it can't tell the story only you lived. I logged into a client meeting in Australia once and found five note takers and only two humans, and I still tell that story because it says more about this moment than any statistic I could throw at you. Only you have lived your experiences, using them as your point of reference as you journey through life, so take those moments and turn them into stories to share with others. Storytelling leads to infinite authenticity, which is going to be key in 2027.",
-          tryThis: "At your last team meeting of the year, ask everyone to share one real story from their year, with no slides and no AI, and see who surprises you.",
-        },
-        {
-          title: "Courageous Conversations",
-          pull: "nobody is actually talking to anybody",
-          why: "Candidates' bots apply, recruiters' bots screen, and then the bots interview each other, so nobody is actually talking to anybody (I call it the doom loop). The way out is to decide where a human goes back in. AI has also taken away the 'no time' excuse, which makes the conversation you've been avoiding a lot harder to hide from. With AI doing more of our manual, repetitive tasks in recruitment, I hope we are better positioned to spend more time having conversations with other humans, courageous or not, and that is better for humanity.",
-          tryThis: "Have the one conversation you have been putting off, in person or on camera, and open with a question instead of a verdict.",
+          title: "Ten things in ten minutes",
+          text: "On the last call, ask everyone to write down ten random things: a pillow, a fork, a cup, milk, a shoe. Only then say the rule. The winner is whoever brings all ten to the camera and sits back down within ten minutes.",
+          quote: "It was the funniest game I think I've ever played.",
         },
       ],
     },
   },
   {
+    number: 6,
+    title: "A 20-minute adventure for your last team call",
+    pitch: "A short Dungeons & Dragons-style game, and a version you can run with your own team.",
+    author: "Laura Khalil",
+    brand: "Once Upon a Roll",
+    guest: true,
+    format: "episode",
+    formatLabel: "Podcast episode",
+    summary: "A short Dungeons & Dragons game that Laura runs on air, and the same game for your own team.",
+    inside: "A played episode of HR Unwritten and the adventure on one page.",
+    forWhom: "Teams who meet online and have never played anything together.",
+    status: "soon",
+    door: 6,
+    duration: null,
+    action: "Listen to the episode",
+    paper: "kraft",
+    link: "",
+    content: {
+      kind: "planned",
+      points: [
+        "An episode where Laura is the game master and we play a short adventure on air.",
+        "The same adventure on one page, so you can run it on your last team call of the year. No experience needed.",
+      ],
+    },
+  },
+  {
+    // Гость с 18 ноября 2026. Сначала в окошке стояла карта «The Interview Map» (теперь INTERVIEW_MAP_CONTENT, не привязана).
+    // 19 ноября 2026 Анастасия предложила игру для команды, и Ксения решила: у окошка одна аудитория и одна идея, игра.
+    // Что здесь чье, записано у CV_LINE_CONTENT. Анастасия текст еще не утвердила, поэтому на странице строка draft.
+    number: 7,
+    title: "The Line Missing From My CV",
+    pitch: "Everyone shares one thing that isn't on their CV. Works on any team call.",
+    author: "Anastasia Morozova",
+    brand: "Cool HR",
+    guest: true,
+    format: "game",
+    formatLabel: "Team game",
+    summary: "Everyone brings one line that isn't on their CV. Twenty minutes later the team knows who to ask for what.",
+    inside: "A demo round to play right now, the steps for the host, a message to send your team and English phrases for the game.",
+    forWhom: "Team leads and HR people who run the last team call of the year.",
+    status: "ready",
+    door: 7,
+    duration: "15–20 min",
+    action: "Play with your team",
+    paper: "stripe",
+    link: "",
+    content: CV_LINE_CONTENT,
+  },
+  {
     // Подарок Тимура (его сообщение Ксении в Telegram 24 ноября 2026: «подборку подкастов и newsletter для HR, за кем следить»),
     // черновик прислан Google Doc 26 ноября, 27 ноября он ответил «Супер, договор». Название и все тексты списка его, дословно.
     // summary, inside и forWhom написаны нами: показать Тимуру. Дату окошка еще не назначили.
-    number: 7,
+    number: 8,
     title: "HR & Talent Communities and Newsletters Worth Following in Europe",
+    pitch: "A hand-picked list of HR communities and newsletters to bring into 2027.",
     author: "Timur Novopashin",
     brand: "International HR Club",
     guest: true,
@@ -1175,65 +1241,72 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
     },
   },
   {
+    // Окошко-подарок на 24 декабря 2026 (решение Ксении 9 декабря: вместо квиза, в сочельник всем не до него).
+    // Срок подарка (январь и февраль 2027) и адрес office@ Ксения подтвердила 9 декабря; расписание групп в окошко не пишем, все детали в чате.
     number: 9,
-    title: "Break the Ice",
+    title: "Two gifts for your January",
+    pitch: "A free English for HR playbook (PDF) and two free months of our speaking club for new members.",
+    host: { name: "UnifyHub", org: "A gift from us" },
     author: null,
     brand: "UnifyHub",
     guest: false,
-    format: "game",
-    formatLabel: "Game",
-    summary: "Crack the ice and find an end-of-year question for your team meeting.",
-    inside: "31 questions about the year that is ending, each frozen in a block of ice. Break one, or send the whole list to yourself.",
-    forWhom: "Teams who want a warm start to their last meetings of the year.",
+    format: "gift",
+    formatLabel: "Gift",
+    summary: "January and February in our speaking club for HR people, free for new members, and the English for HR Playbook to keep.",
+    inside: "An invitation to the English for HR speaking club, free in January and February for new members, and the playbook with ready language for hard conversations.",
+    forWhom: "HR people who work in English and would like to practise with peers from other countries.",
     status: "ready",
-    door: 1,
-    duration: "1 minute per question",
-    action: "Play",
-    paper: "moss",
+    door: 9,
+    duration: null,
+    action: "See both gifts",
+    paper: "wine",
     link: "",
-    content: ICE_BREAKER_CONTENT,
-  },
-  {
-    // Гость с 18 ноября 2026. Сначала в окошке стояла карта «The Interview Map» (теперь INTERVIEW_MAP_CONTENT, не привязана).
-    // 19 ноября 2026 Анастасия предложила игру для команды, и Ксения решила: у окошка одна аудитория и одна идея, игра.
-    // Что здесь чье, записано у CV_LINE_CONTENT. Анастасия текст еще не утвердила, поэтому на странице строка draft.
-    number: 10,
-    title: "The Line Missing From My CV",
-    author: "Anastasia Morozova",
-    brand: "Cool HR",
-    guest: true,
-    format: "game",
-    formatLabel: "Team game",
-    summary: "Everyone brings one line that isn't on their CV. Twenty minutes later the team knows who to ask for what.",
-    inside: "A demo round to play right now, the steps for the host, a message to send your team and English phrases for the game.",
-    forWhom: "Team leads and HR people who run the last team call of the year.",
-    status: "ready",
-    door: 7,
-    duration: "15–20 minutes",
-    action: "Play a round",
-    paper: "stripe",
-    link: "",
-    content: CV_LINE_CONTENT,
+    content: {
+      kind: "gift",
+      lead: "For HR people who work in English. Take one, or both.",
+      gifts: [
+        {
+          kicker: "Gift 1 · PDF",
+          title: "English for HR playbook",
+          text: "A free playbook to keep, for the HR conversations you have in English.",
+          cta: "Download the playbook",
+          // Осеннее издание, 69 страниц, лежит на этом же сайте (app/public/advent/).
+          url: "/advent/english-for-hr-playbook.pdf",
+          icon: "book",
+          download: true,
+        },
+        {
+          kicker: "Gift 2 · January and February free",
+          title: "English for HR speaking club",
+          text: "Small groups, a new HR topic every week, native-speaker hosts. Two free months for new members.",
+          cta: "Join the club",
+          url: "https://t.me/Unifyhub_English_for_HR",
+          icon: "chat",
+        },
+      ],
+    },
   },
   {
     // Номер 12 и дверца 5 освободились после окошка «How to say no politely» (убрано 2 декабря 2026, копия в backups).
-    number: 12,
+    number: 10,
     // Окошко преподавателей UnifyHub, придумано 2 декабря 2026. Запись еще не сделана, состав не набран.
     // С 9 декабря 2026 это последнее окошко, 25 декабря: поздравление команды по ролям и печенья с пожеланиями.
     title: "A Christmas tale and a fortune cookie",
+    pitch: "Dickens's party scene read aloud with a fiddle, then a fortune cookie with an HR wish.",
+    host: { name: "UnifyHub teachers", org: "Our team" },
     author: null,
     brand: "UnifyHub",
     guest: false,
     format: "episode",
-    formatLabel: "Radio play and a game",
+    formatLabel: "Radio play and game",
     summary: "Our teachers read the Christmas party from Dickens's A Christmas Carol, and there's a fortune cookie with a wish for your year in HR.",
     inside: "A short radio play from the UnifyHub team, the old words explained, and twelve fortune cookies with wishes for people who work with people.",
     forWhom: "Everyone who opened a window this December, and their teams.",
     status: "ready",
     door: 10,
     // Сцена около 1200 слов: при 150 словах в минуту и музыке около 8 минут. Уточнить после записи.
-    duration: "About 8 minutes",
-    action: "Open",
+    duration: "about 8 min",
+    action: "Listen",
     paper: "kraft",
     link: "",
     content: {
@@ -1303,84 +1376,6 @@ export const ADVENT_WINDOWS: AdventWindow[] = [
         "Play it in the last ten minutes of your final call of the year.",
         "Afterwards, ask one question: who was the Fezziwig of your year? Someone who made work lighter with something small.",
       ],
-    },
-  },
-  {
-    // Окошко-подарок на 24 декабря 2026 (решение Ксении 9 декабря: вместо квиза, в сочельник всем не до него).
-    // Срок подарка (январь и февраль 2027) и адрес office@ Ксения подтвердила 9 декабря; расписание групп в окошко не пишем, все детали в чате.
-    number: 13,
-    title: "Two gifts from English for HR",
-    author: null,
-    brand: "UnifyHub",
-    guest: false,
-    format: "gift",
-    formatLabel: "Gift",
-    summary: "January and February in our speaking club for HR people, free for new members, and the English for HR Playbook to keep.",
-    inside: "An invitation to the English for HR speaking club, free in January and February for new members, and the playbook with ready language for hard conversations.",
-    forWhom: "HR people who work in English and would like to practise with peers from other countries.",
-    status: "ready",
-    door: 9,
-    duration: null,
-    action: "Open the gifts",
-    paper: "wine",
-    link: "",
-    content: {
-      kind: "gift",
-      intro: [
-        "It's Christmas Eve, so nothing to play or prepare today. Two presents instead, both from English for HR, our community for HR people who work in English.",
-      ],
-      community: {
-        title: "January and February in the speaking club, on us",
-        offer: "New members join free for the first two months of 2027.",
-        about: "English for HR is a speaking club for HR people. Every week a small group meets online and talks through one HR topic in English, with a native-speaker host.",
-        what: [
-          "A new HR topic every week, close to what you deal with at work.",
-          "Vocabulary and an article or a video sent in advance, if you'd like to prepare.",
-          "HR people from other countries in the same room. You hear how someone else handled the same hard situation.",
-        ],
-        format: [
-          { label: "Group", value: "Up to 8 people" },
-          { label: "Where", value: "Online, in English" },
-          { label: "When", value: "Every week. Days, times and topics are in the chat" },
-        ],
-        topics: [
-          "Culture fit",
-          "Growing in your career without managing people",
-          "Would Google's and Netflix's famous practices work in your company?",
-        ],
-        joinUrl: "https://t.me/Unifyhub_English_for_HR",
-        joinLabel: "Join the chat in Telegram",
-        note: "All the details are in the club chat. It's in English: say hello there and we'll find you a group.",
-      },
-      // Название, подзаголовок и описания модулей дословно из плейбука (PDF «English for HR Playbook», август 2026).
-      guide: {
-        title: "The English for HR Playbook",
-        kicker: "Built from live sessions of the speaking club",
-        lead: "Fifteen conversations where the English costs you something if it comes out wrong. Ready language for each one: what to say, what not to say, and why it works.",
-        modules: [
-          { title: "Challenging a job spec you cannot fill", text: "Take an impossible wish list apart in the intake meeting, line by line, and leave with three real must-haves." },
-          { title: "Telling a manager the deadline will slip", text: "Say it early, name where the process is really stuck, and put four options on the table instead of an apology." },
-          { title: "Probing a warning sign in an interview", text: "Follow up on an answer that blames everyone else, twice, politely, then report what you heard so it survives challenge." },
-          { title: "Handling a resignation and the last two weeks", text: "Take the news, ask a question that gets a real reason, and offer support specific enough to be accepted." },
-          { title: "Pitching a people decision to the C-suite", text: "Read who actually decides, do the groundwork before the meeting, and put an idea so the decision happens in the room." },
-          { title: "Raising burnout with someone who says they are fine", text: "Ask the high performer a question they cannot answer with “all good”, and hand it to their manager without breaking trust." },
-          { title: "Giving recognition, and coaching a manager on theirs", text: "Praise that names the specific thing, and the conversation where you tell a manager theirs is not landing." },
-          { title: "Presenting engagement results nobody likes", text: "Deliver a score that has dropped, defend the method, and move the room from the number to the cause." },
-          { title: "Writing in public: reviews, candidates, employer brand", text: "Reply to a bad review and write rejections in a way that closes the gap between what you say and what people experience." },
-          { title: "Talking about your own impact", text: "Your work in business terms, in one line, for the interview where you are the candidate." },
-          // Пять модулей осеннего издания: по встречам клуба с сентября по ноябрь 2026.
-          { title: "Saying no without closing the door", text: "Decline a request that belongs to someone else, say whose it is, and leave the person with something more useful than a refusal.", isNew: true },
-          { title: "Coaching a manager who will not delegate", text: "Find what is stopping a manager from handing work over, and get one task out of his hands with a check-in he can live with.", isNew: true },
-          { title: "The career conversation with an expert who will not manage", text: "Ask a strong specialist what growth means to them, and make an offer with authority, a pay review and a next step in it.", isNew: true },
-          { title: "Challenging “not a culture fit” in a hiring debrief", text: "Ask what “not a fit” was based on, split values from sameness, and get the objection onto the scorecard or off the table.", isNew: true },
-          { title: "Answering “let’s do what Google does”", text: "Take a leader’s borrowed idea seriously, ask what made it work there, and bring back a version that fits here.", isNew: true },
-        ],
-        // Осеннее издание: 69 страниц, 15 модулей. Файл лежит в app/public/advent/, собран 9 декабря 2026
-        // из marketing/english-for-hr-playbook/ (старые страницы 3–45 без изменений, новые обложка, оглавление, модули 11–15 и страница о клубе).
-        url: "/advent/english-for-hr-playbook.pdf",
-        label: "Get the playbook (PDF)",
-        note: "Autumn 2026 edition: 69 pages, 15 modules, 2.5 MB.",
-      },
     },
   },
 ];
@@ -1760,4 +1755,53 @@ export function doorNumber(w: AdventWindow): number | null {
 /** День окошка, например "14 December". null, если окошка нет в расписании. */
 export function windowDate(w: AdventWindow): string | null {
   return w.door ? ADVENT_DATES[w.door - 1] ?? null : null;
+}
+
+/* ───────── Карточка окна и «окно дня» (ТЗ команды от 11 декабря 2026) ───────── */
+
+/** Кто стоит в шапке карточки окна: гость (имя, компания, фото) или UnifyHub (подпись из host, вместо фото круг «UH»). */
+export function windowByline(w: AdventWindow): { name: string; org: string; photo?: string } {
+  const g = guestOf(w);
+  if (g) return { name: g.name, org: g.company, photo: g.photo };
+  return { name: w.host?.name ?? w.brand ?? "UnifyHub", org: w.host?.org ?? "Our team" };
+}
+
+/** Подпись под заголовком окна для карточки дня: «Vanessa Raath, The Talent Hunter · Cards». */
+export function windowCredit(w: AdventWindow): string {
+  const g = guestOf(w);
+  const by = g ? `${g.name}, ${g.company}` : (w.host?.name ?? "UnifyHub");
+  return `${by} · ${w.formatLabel}`;
+}
+
+/** Окно с этим номером, если оно уже готово. */
+function readyByNumber(n: number): AdventWindow | undefined {
+  return ADVENT_WINDOWS.find((w) => w.number === n && w.status === "ready");
+}
+
+/** Ближайшее готовое окно с номером не больше n (если окно n еще готовится, берем предыдущее). */
+function readyAtOrBefore(n: number): AdventWindow {
+  for (let k = n; k >= 1; k -= 1) {
+    const w = readyByNumber(k);
+    if (w) return w;
+  }
+  return READY_WINDOWS[0];
+}
+
+/**
+ * Карточка «окно дня» на первом экране, по локальной дате посетителя (ТЗ, раздел 2.3).
+ * До 14 декабря START HERE и окно 1; в рабочие дни 14–25 декабря TODAY'S PICK и окно этого дня;
+ * 19–20 декабря последнее вышедшее окно (5) с его датой; после 25 декабря ALL OPEN и окно 10.
+ */
+export function todaysPick(now: Date): { label: string; date: string; window: AdventWindow } {
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  const short = (n: number) => `${ADVENT_DATES[n - 1].split(" ")[0]} DEC`;
+  if (y < 2026 || (y === 2026 && (m < 12 || d < 14))) return { label: "START HERE", date: short(1), window: readyAtOrBefore(1) };
+  if (y > 2026 || d > 25) return { label: "ALL OPEN", date: short(10), window: readyAtOrBefore(10) };
+  const day = ADVENT_DATES.findIndex((x) => x === `${d} December`) + 1;
+  // Выходные 19–20 декабря: последнее вышедшее окно, это окно 5 (18 декабря).
+  const n = day > 0 ? day : 5;
+  const w = readyAtOrBefore(n);
+  return { label: "TODAY'S PICK", date: short(w.number), window: w };
 }
